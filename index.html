@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoMa · Gastos</title>
+<meta name="theme-color" content="#1f3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RoMa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f6f5f2; --panel:#fff; --ink:#1d2433; --muted:#6b7280; --line:#e6e3dc;
+    --brand:#1f3864; --brand-2:#2f5597;
+    --mario:#2f6fb5; --romina:#b5487a;
+    --ok:#2e7d4f; --ok-bg:#e6f3ea; --per:#7a5c1e; --per-bg:#f6efdc; --ign:#8a8f98; --ign-bg:#eef0f2;
+    --warn-bg:#fff6d6; --red:#c0392b;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+  .top{display:flex;align-items:center;gap:24px;max-width:1280px;margin:0 auto;padding:0 20px;height:56px}
+  .logo{font-weight:700;font-size:18px;letter-spacing:.2px;white-space:nowrap}
+  .logo span{opacity:.6;font-weight:500}
+  nav{display:flex;gap:2px;overflow-x:auto;flex:1}
+  nav button{background:none;border:0;color:#cdd6ea;padding:8px 14px;border-radius:8px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+  nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+  nav button.on{background:rgba(255,255,255,.16);color:#fff}
+  .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#f2b84b;color:#3b2a00;font-size:12px;font-weight:700;text-align:center}
+  .yo{font-size:13px;opacity:.85;white-space:nowrap}
+  main{max-width:1280px;margin:0 auto;padding:20px}
+  h2{font-size:20px;margin:0}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .bar .grow{flex:1}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  .pad{padding:16px}
+  button.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+  button.btn:hover{border-color:#c9c4b8}
+  button.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.btn.primary:hover{background:var(--brand-2)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  button.link{background:none;border:0;color:var(--brand-2);cursor:pointer;font:inherit;padding:0}
+  select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid #9db5e0;outline-offset:-1px;border-color:transparent}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);background:#faf9f6;position:sticky;top:56px;z-index:5}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .neg{color:var(--red)}
+  .who{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;letter-spacing:.3px}
+  .who.MARIO{background:var(--mario)} .who.ROMINA{background:var(--romina)}
+  .det{font-weight:500}
+  .det .src{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .nota{display:block;font-size:12px;color:#8a5a00}
+  /* Revisar */
+  tr.row-rev.focus{box-shadow:inset 3px 0 0 var(--brand-2);background:#f3f6fc}
+  tr.row-rev.falta td:first-child{box-shadow:inset 4px 0 0 #f2b84b}
+  tr.row-rev.falta{background:var(--warn-bg)}
+  tr.row-rev.focus.falta{background:#fbefc2}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{background:#f4f2ee}
+  .seg button.on.COMPARTIDO{background:var(--ok-bg);color:var(--ok)}
+  .seg button.on.PERSONAL{background:var(--per-bg);color:var(--per)}
+  .seg button.on.IGNORAR{background:var(--ign-bg);color:var(--ign)}
+  .seg button.sug{outline:2px dashed currentColor;outline-offset:-4px}
+  td input.item{width:100%;min-width:120px}
+  .scroll th{position:static}
+  .rev-tabla td.c-x{width:34px;padding-left:0;padding-right:8px;text-align:right}
+  .rev-tabla .seg button{white-space:nowrap;padding:6px 9px}
+  .rev-tabla td.c-item{width:24%}
+  .recl{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--muted)}
+  .recl .pat{flex:1;width:0;min-width:0;padding:2px 6px;font-size:12px}
+  td select.cat{width:150px}
+  tr.grupo td{background:#faf9f6;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:8px 10px}
+  .atajos{}
+  .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+  /* Mes */
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .card .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .card .val{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .card.bal{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .card.bal .lbl{color:#c9d4ea}
+  .card.bal.ok{background:var(--ok);border-color:var(--ok)}
+  .card .sub{font-size:12px;margin-top:6px;opacity:.85}
+  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+  .catrow{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .catbar{height:10px;border-radius:5px;background:#eceae4;overflow:hidden;display:flex}
+  .catbar i{display:block;height:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px dashed #c9c4b8;border-radius:20px;padding:5px 6px 5px 12px;background:#fff;font-size:13px}
+  .chip button{border:0;background:var(--brand);color:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+  tr.apagado td{color:var(--ign)}
+  .est{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+  .est.PERSONAL{background:var(--per-bg);color:var(--per)} .est.IGNORAR{background:var(--ign-bg);color:var(--ign)}
+  /* Importar */
+  .drop{display:block;border:2px dashed #c9c4b8;border-radius:var(--r);padding:34px;text-align:center;background:#fff;cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--brand-2);background:#f3f6fc}
+  .drop b{font-size:16px}
+  .res{margin-top:12px}
+  .res div{padding:8px 12px;border-radius:8px;margin-top:6px;background:#fff;border:1px solid var(--line)}
+  .res div.err{border-color:#e9b7b0;background:#fdf1ef;color:#8c2a1d}
+  textarea{width:100%;min-height:140px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  /* Tablas editables */
+  .ed td{padding:5px 6px} .ed input,.ed select{width:100%}
+  .ed td.x{width:32px;text-align:center}
+  .ed td.x button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+  /* Modal y toast */
+  .velo{position:fixed;inset:0;background:rgba(20,25,35,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .velo.on{display:flex}
+  .modal{background:#fff;border-radius:14px;width:440px;max-width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 14px}
+  .form{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}
+  .form label{font-size:13px;color:var(--muted)}
+  .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .acc .izq{margin-right:auto}
+  /* Indicador de trabajo */
+  #barra{position:fixed;top:56px;left:0;right:0;height:3px;overflow:hidden;z-index:40;opacity:0;transition:opacity .15s;pointer-events:none}
+  #barra.on{opacity:1}
+  #barra::before{content:'';position:absolute;top:0;height:100%;width:35%;background:#f2b84b;animation:barra 1.1s ease-in-out infinite}
+  @keyframes barra{0%{left:-35%}100%{left:100%}}
+  #trabajando{position:fixed;right:20px;bottom:20px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12);border-radius:20px;padding:8px 16px 8px 12px;font-size:13px;font-weight:500;z-index:55;display:none;align-items:center;gap:8px}
+  #trabajando.on{display:inline-flex}
+  .giro{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite;flex:none}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  button.ocupado{pointer-events:none;opacity:.75}
+  button.ocupado::before{content:'';display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite;margin-right:7px;vertical-align:-1px}
+  body.trabajando{cursor:progress}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:90vw}
+  #toast.on{opacity:1} #toast.err{background:var(--red)}
+  .cargando{padding:40px;text-align:center;color:var(--muted)}
+  .vacio{padding:48px 20px;text-align:center;color:var(--muted)}
+  .vacio b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+  .seg button.on.OTRO{background:#e8eefb;color:var(--brand-2)}
+  .rep{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#e8eefb;color:var(--brand-2);margin-left:6px;white-space:nowrap}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .prev{grid-column:1/-1;font-size:12px;color:var(--brand-2);background:#f3f6fc;border-radius:7px;padding:6px 10px}
+  html{-webkit-text-size-adjust:100%}
+  .solo-movil{display:none}
+  #app.refrescando button:not(.libre), #app.refrescando input, #app.refrescando select, #app.refrescando textarea, #app.refrescando .celda{pointer-events:none;opacity:.55}
+  #actualizando{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;font-size:12px;padding:5px 12px;border-radius:14px;display:none;align-items:center;gap:7px;z-index:45}
+  #actualizando.on{display:inline-flex} #actualizando .giro{width:11px;height:11px}
+  .cerrado{background:#eef3fb;border:1px solid #c9d6ef;color:var(--brand);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px}
+  .c-ant.sube{color:var(--red)} .c-ant.baja{color:var(--ok)}
+  .pres{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;min-width:180px}
+  .chip.okc{border-style:solid;border-color:#b9dcc6;background:var(--ok-bg);color:var(--ok)} .chip.malc{border-style:solid;border-color:#e9b7b0;background:#fdf1ef;color:#8c2a1d}
+  .pres-ed td{padding:6px 14px}
+  #cruce table td,#cruce table th{padding:6px 8px}
+  .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-bottom:16px;position:sticky;top:64px;z-index:6}
+  .filtros #fQ{flex:1;min-width:180px}
+  .fper button{padding:7px 14px;font-size:13px}
+  .ptit{display:flex;align-items:baseline;gap:12px;justify-content:space-between;padding:14px 16px 8px}
+  th.ord{cursor:pointer;user-select:none} th.ord:hover{color:var(--ink)}
+  tr.fpend td{background:#fffbea}
+  .est.pendf{background:var(--warn-bg);color:#8a5a00}
+  td.facc{white-space:nowrap;text-align:right}
+  .grid2b{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-top:16px;align-items:start}
+  .piv td,.piv th{padding:6px 12px} .piv tfoot td{border-top:2px solid var(--line);background:#faf9f6}
+  .celda{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:2px 4px;border-radius:5px}
+  .celda:hover{background:#e8eefb;color:var(--brand-2)}
+  .lista-v{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .opv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .opv:hover{background:#f6f8fc} .opv .grow{flex:1}
+
+  /* ---------- Tablet ---------- */
+  @media (min-width:701px) and (max-width:1000px){
+    .rev-panel{overflow-x:auto} .rev-panel th{position:static}
+  }
+  @media (max-width:1000px){
+    .grid2b{grid-template-columns:1fr}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid2{grid-template-columns:1fr}
+    .yo{display:none} .atajos{display:none}
+  }
+  /* ---------- Celular (iPhone) ---------- */
+  @media (max-width:700px){
+    body{font-size:15px;overflow-x:hidden}
+    main{overflow-x:hidden}
+    input,select,textarea{font-size:16px}               /* evita el zoom automático de iOS */
+    .top{height:52px;padding:0 14px}
+    .logo{font-size:17px}
+    /* pestañas abajo, como app */
+    nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--brand);display:grid;grid-template-columns:repeat(6,1fr);gap:0;
+        padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+    nav button{padding:9px 0;font-size:11px;border-radius:8px;text-align:center;position:relative}
+    nav .badge{position:absolute;top:0;right:4px;margin:0;min-width:16px;font-size:10px;padding:0 4px}
+    main{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+    #barra{top:52px} #actualizando{top:58px}
+    #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+    #trabajando{right:12px;bottom:calc(76px + env(safe-area-inset-bottom))}
+    h2{font-size:18px}
+    .bar{gap:8px}
+    .bar .btn{padding:9px 12px}
+    th{position:static}
+    .cards{gap:8px;margin-bottom:12px}
+    .card{padding:12px}
+    .card .val{font-size:19px}
+    .card .sub{font-size:11px}
+    .pad{padding:14px}
+    /* Revisar: cada movimiento es una tarjeta */
+    .rev-tabla thead{display:none}
+    .rev-tabla, .rev-tabla tbody{display:block}
+    .rev-tabla tr.grupo{display:block}
+    .rev-tabla tr.grupo td{display:block}
+    .rev-tabla tr.row-rev{display:grid;grid-template-columns:auto auto 1fr auto;
+      grid-template-areas:"fecha quien . monto" "det det det quitar" "item item item cat" "seg seg seg seg";
+      gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+    .rev-tabla td{border:0;padding:0;display:block}
+    .rev-tabla td:nth-child(1){grid-area:fecha;color:var(--muted);font-size:13px;align-self:center}
+    .rev-tabla td:nth-child(2){grid-area:quien;align-self:center}
+    .rev-tabla td:nth-child(3){grid-area:det}
+    .rev-tabla td:nth-child(4){grid-area:monto;font-weight:700;font-size:16px}
+    .rev-tabla td:nth-child(5){grid-area:item} .rev-tabla td.c-item{width:auto}
+    .rev-tabla td:nth-child(6){grid-area:cat;min-width:150px}
+    .solo-movil{display:inline!important}
+    .rev-tabla td:nth-child(7){grid-area:seg}
+    .rev-tabla td:nth-child(8){grid-area:quitar;justify-self:end;width:auto;padding:0}
+    tr.row-rev.falta td:first-child{box-shadow:none}
+    tr.row-rev.falta{box-shadow:inset 4px 0 0 #f2b84b}
+    td input.item{min-width:0} td select.cat{width:100%}
+    .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+    .seg button{padding:10px 2px;font-size:12.5px}
+    /* Mes: lista en vez de tabla */
+    .tmes thead{display:none}
+    .tmes, .tmes tbody{display:block}
+    .tmes tr{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"item item item monto" "fecha quien cat acc";gap:4px 8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+    .tmes td{border:0;padding:0;display:block}
+    .tmes td:nth-child(1){grid-area:fecha;font-size:12px;color:var(--muted);align-self:center}
+    .tmes td:nth-child(2){grid-area:quien;align-self:center}
+    .tmes td:nth-child(3){grid-area:item}
+    .tmes td:nth-child(4){grid-area:cat;align-self:center;color:var(--muted)}
+    .tmes td:nth-child(5){grid-area:monto;font-weight:700}
+    .tmes td:nth-child(6){grid-area:acc;justify-self:end;align-self:center}
+    .tmes .who{font-size:10px;padding:1px 6px}
+    .mesnav h2{min-width:0!important;flex:1;font-size:17px;white-space:nowrap}
+    .filtros{position:static;gap:8px} .filtros .seg{width:100%;grid-template-columns:repeat(3,1fr)} .filtros select,.filtros #fQ{width:100%;flex:auto}
+    .tfijo thead{display:none}
+    .tfijo, .tfijo tbody{display:block}
+    .tfijo tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"item item monto" "quien fecha acc";gap:4px 8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+    .tfijo td{border:0;padding:0;display:block;background:none!important}
+    .tfijo td:nth-child(1){grid-area:item}
+    .tfijo td:nth-child(2){grid-area:quien;align-self:center}
+    .tfijo td:nth-child(3),.tfijo td:nth-child(4){display:none}
+    .tfijo td:nth-child(5){grid-area:fecha;align-self:center;color:var(--muted)}
+    .tfijo td:nth-child(6){grid-area:monto;font-weight:700}
+    .tfijo td:nth-child(7){grid-area:acc;font-size:13px}
+    .tfijo .who{font-size:10px;padding:1px 6px}
+    .ptit{flex-wrap:wrap}
+    .piv .c-ant{display:none} .pres{grid-template-columns:1fr;min-width:0}
+    .piv td,.piv th{padding:6px 6px;font-size:12.5px} .piv .celda{padding:2px 0} .piv th{letter-spacing:0}
+    .mesnav > span.muted{order:3;width:100%;text-align:center}
+    .mesnav .mesacc{order:4}
+    .mesacc{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .catrow{grid-template-columns:96px 1fr 84px}
+    .chip{font-size:12.5px}
+    /* tablas anchas: desplazamiento lateral */
+    .scroll table{min-width:620px}
+    .scroll.reglas table{min-width:820px}
+    .hist td:nth-child(5), .hist th:nth-child(5){display:none}
+    /* Importar */
+    .drop{padding:22px}
+    textarea{min-height:110px}
+    /* Formularios */
+    .modal{padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+    .form{grid-template-columns:1fr;gap:4px}
+    .form label{margin-top:8px}
+    .acc .btn{padding:10px 14px}
+  }
+  /* ---- app instalable ---- */
+  .login{position:fixed;inset:0;z-index:60;background:var(--brand);display:flex;align-items:center;justify-content:center;
+    padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+  .login[hidden]{display:none}
+  .login form{background:var(--panel);border-radius:16px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .login h1{margin:0 0 2px;font-size:28px;color:var(--brand)} .login h1 span{opacity:.55;font-weight:500}
+  .login p{margin:0 0 18px;color:var(--muted)}
+  .login label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  .login input{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px}
+  .login .btn{width:100%;margin-top:16px;padding:13px;font-size:16px}
+  .login .err{color:var(--red);min-height:20px;margin:10px 0 0;font-size:13px}
+  .yo{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .yo .link{color:#cdd6ea;font-size:12px}
+  #conexion{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+  #conexion[hidden]{display:none}
+  #conexion.off{background:#f2b84b;color:#3b2a00}
+  #conexion.err{background:#c0392b}
+  #nuevos{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:45;background:var(--ink);color:#fff;
+    border:0;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+  #nuevos[hidden]{display:none}
+  @media (max-width:700px){ #nuevos{top:calc(60px + env(safe-area-inset-top))} .yo .nom{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">RoMa <span>· Gastos</span></div>
+    <nav id="nav">
+      <button data-v="revisar">Revisar<span id="nPend" class="badge" hidden></span></button>
+      <button data-v="mes">Mes</button>
+      <button data-v="importar">Importar</button>
+      <button data-v="historial">Historial</button>
+      <button data-v="reglas">Reglas</button>
+      <button data-v="fijos">Fijos</button>
+    </nav>
+    <div class="yo"><span id="conexion" hidden></span><span class="nom" id="yo"></span><button class="link" id="salir" hidden>Salir</button></div>
+  </div>
+</header>
+<main id="app"><div class="cargando">Cargando…</div></main>
+
+<div class="velo" id="velo"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<div id="barra"></div>
+<button id="nuevos" hidden>Hay cambios nuevos · Actualizar</button>
+<div class="login" id="login" hidden>
+  <form id="loginForm" autocomplete="on">
+    <h1>RoMa <span>· Gastos</span></h1>
+    <p>Gastos compartidos de Mario y Romina.</p>
+    <label for="lEmail">Correo</label>
+    <input id="lEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
+    <label for="lPass">Clave</label>
+    <input id="lPass" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit" id="lBtn">Entrar</button>
+    <p class="err" id="lErr" role="alert"></p>
+  </form>
+</div>
+<div id="trabajando"><span class="giro"></span><span id="trabTxt">Trabajando…</span></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="plataforma.js"></script>
+<script src="logica.js"></script>
+<script src="navegador.js"></script>
+<script src="excel.js"></script>
+<script src="sync.js"></script>
+<script>
+/* La interfaz llama a las mismas funciones que antes estaban en el servidor; ahora corren aquí mismo. */
+window.google = { script: { get run(){
+  let ok = () => {}, mal = () => {};
+  const p = new Proxy({}, { get(_, fn){
+    if(fn === 'withSuccessHandler') return f => { ok = f; return p; };
+    if(fn === 'withFailureHandler') return f => { mal = f; return p; };
+    return (...args) => { RoMaSync.listo.then(() => setTimeout(() => {
+      let r;
+      try {
+        if(typeof window[fn] !== 'function') throw new Error('Acción desconocida: ' + fn);
+        limpiarCacheTodo_();
+        r = window[fn](...structuredClone(args));
+        RoMaSync.guardar();
+      } catch(e){ RoMaSync.revertir(); mal(e); return; }
+      ok(r === undefined ? r : structuredClone(r));
+    }, 0)); };
+  }});
+  return p;
+}}};
+</script>
+<script>
+/* ============ utilidades ============ */
+const S = { ini:null, mes:null, pend:[], vista:'revisar', foco:0, filtro:'TODOS', verTodos:false };
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clp = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n||0)).toLocaleString('es-CL');
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const nomMes = m => { const [y,mm] = m.split('-'); return MESES[+mm-1].replace(/^./, c=>c.toUpperCase()) + ' ' + y; };
+const sumMes = (m, d) => { let [y,mm] = m.split('-').map(Number); mm += d; while(mm<1){mm+=12;y--} while(mm>12){mm-=12;y++} return y+'-'+String(mm).padStart(2,'0'); };
+const fCorta = f => { const [y,m,d] = String(f).split('-'); return d+'/'+m; };
+const cap = p => p ? p[0] + p.slice(1).toLowerCase() : '';
+const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const ESTADOS_UI = ['COMPARTIDO','DEL OTRO','PERSONAL','IGNORAR'];
+const ETQ = {COMPARTIDO:'Compartido', 'DEL OTRO':'Del otro', PERSONAL:'Personal', IGNORAR:'Ignorar'};
+const CLASE = e => e==='DEL OTRO' ? 'OTRO' : e;
+const otraPersona = p => S.ini.personas.find(x => x!==p);
+/* Reparto = % del monto que le corresponde a quien pagó (50 = mitad y mitad, 0 = todo del otro) */
+function etqReparto(m){
+  if(m.estado!=='COMPARTIDO' || m.reparto===50 || m.reparto===undefined) return '';
+  const o = cap(otraPersona(m.persona));
+  return m.reparto===0 ? `<span class="rep">100% ${o}</span>` : `<span class="rep">${cap(m.persona)} ${m.reparto}% · ${o} ${100-m.reparto}%</span>`;
+}
+function ctrlReparto(pref, reparto){
+  const r = reparto===undefined ? 50 : reparto;
+  const tipo = r===50 ? '50' : r===0 ? '0' : 'x';
+  return `<label>Reparto</label><select id="${pref}Rt">
+      <option value="50" ${tipo==='50'?'selected':''}>Mitad y mitad</option>
+      <option value="0" ${tipo==='0'?'selected':''}>Todo es del otro (se cobra completo)</option>
+      <option value="x" ${tipo==='x'?'selected':''}>Otro porcentaje…</option></select>
+    <label class="rx" ${tipo==='x'?'':'hidden'}>% para quien pagó</label><input class="rx" id="${pref}Rp" type="number" min="0" max="100" value="${tipo==='x'?r:70}" ${tipo==='x'?'':'hidden'}>
+    <div class="prev" id="${pref}Prev"></div>`;
+}
+function enlazarReparto(pref, idMonto, idPer, idEst){
+  const act = () => {
+    const t = $('#'+pref+'Rt').value; $$('#modal .rx').forEach(x => x.hidden = t!=='x');
+    const r = leerReparto(pref), monto = Number($(idMonto).value)||0, pag = $(idPer).value, otro = otraPersona(pag);
+    const comp = !idEst || $(idEst).value==='COMPARTIDO';
+    $('#'+pref+'Prev').textContent = !comp ? 'No entra en el balance.' : monto ?
+      `${cap(otro)} le debe a ${cap(pag)} ${clp(monto*(100-r)/100)} por este gasto.` : '';
+  };
+  ['#'+pref+'Rt','#'+pref+'Rp',idMonto,idPer].concat(idEst?[idEst]:[]).forEach(q => { const el=$(q); el.addEventListener('input',act); el.addEventListener('change',act); });
+  act();
+}
+function leerReparto(pref){
+  const t = $('#'+pref+'Rt').value;
+  return t==='x' ? Math.min(100, Math.max(0, Number($('#'+pref+'Rp').value)||0)) : Number(t);
+}
+const COLORES = ['#2f5597','#b5487a','#2e7d4f','#c47f17','#6a4c93','#1b998b','#d1495b','#5c6b73','#8f7a55','#3d5a80','#ee964b','#7d8597'];
+
+/* Indicador: barra arriba + aviso abajo a la derecha + botón presionado con giro */
+const TEXTO_API = { apiDecidir:'Guardando…', apiImportarArchivo:'Leyendo archivo del banco…', apiImportarPegado:'Leyendo texto…',
+  apiAgregarManual:'Guardando…', apiEliminar:'Borrando…', apiDeshacerLote:'Deshaciendo importación…', apiRegistrarSaldo:'Registrando pago…',
+  apiEliminarSaldo:'Quitando pago…', apiGuardarReglas:'Guardando reglas…', apiGuardarFijos:'Guardando fijos…' };
+let enCurso = 0, ultimoBoton = null, ultimoClick = 0, timerAviso = null;
+document.addEventListener('click', e => { const b = e.target.closest('button'); if(b){ ultimoBoton = b; ultimoClick = Date.now(); } }, true);
+function trabajando(on, txt){
+  enCurso = Math.max(0, enCurso + (on ? 1 : -1));
+  const activo = enCurso > 0;
+  $('#barra').classList.toggle('on', activo);
+  document.body.classList.toggle('trabajando', activo);
+  if(on && txt) $('#trabTxt').textContent = txt;
+  clearTimeout(timerAviso);
+  if(activo) timerAviso = setTimeout(() => $('#trabajando').classList.add('on'), 350);   // solo si tarda
+  else $('#trabajando').classList.remove('on');
+}
+const LECTURAS = ['apiInicio','apiCarga','apiPendientes','apiMes','apiReglas','apiFijos','apiPresupuestos','apiLotes','apiResumen','apiCruzarEstado'];
+function api(fn, ...args){
+  const boton = ultimoBoton && Date.now() - ultimoClick < 800 && document.contains(ultimoBoton) ? ultimoBoton : null;
+  ultimoBoton = null;
+  if(boton) boton.classList.add('ocupado');
+  trabajando(true, TEXTO_API[fn] || 'Cargando…');
+  return new Promise((ok, mal) => google.script.run
+    .withSuccessHandler(r => { trabajando(false); if(boton) boton.classList.remove('ocupado');
+      if(LECTURAS.indexOf(fn) < 0) CACHE.limpiar();          // después de guardar algo, nada viejo se vuelve a mostrar
+      ok(r); })
+    .withFailureHandler(e => { trabajando(false); if(boton) boton.classList.remove('ocupado'); mal(e); }) [fn](...args));
+}
+/**
+ * Guarda y recibe en la MISMA respuesta los datos frescos (mes y/o pendientes): un solo viaje al servidor.
+ * vista: {mes:'2026-11', pend:true}. Lo devuelto queda en la caché, así la vista se redibuja al instante.
+ */
+async function guardar(fn, args, vista){
+  TEXTO_API.apiGuardar = TEXTO_API[fn] || 'Guardando…';
+  const x = await api('apiGuardar', fn, args, vista || {});
+  const v = x.vista || {};
+  if(v.mes) CACHE.put('mes:'+vista.mes, v.mes);
+  if(v.pend){ CACHE.put('pend', v.pend); setPend(v.pend.length); }
+  return x.r;
+}
+const vistaMes = () => ({ mes: S.mes, pend: true });
+/** Pedido en segundo plano: sin aviso abajo, solo la barra fina. */
+function apiFondo(fn, ...args){
+  $('#barra').classList.add('on');
+  return new Promise((ok, mal) => google.script.run
+    .withSuccessHandler(r => { if(!enCurso) $('#barra').classList.remove('on'); ok(r); })
+    .withFailureHandler(e => { if(!enCurso) $('#barra').classList.remove('on'); mal(e); }) [fn](...args));
+}
+
+/* ============ caché en el navegador ============
+   Se muestra al instante lo último que se cargó, con "Actualizando…" y la edición bloqueada,
+   mientras se piden los datos frescos. Si cambiaron, se redibuja; si no, solo se desbloquea.
+   Cualquier guardado borra la caché completa, así nunca se edita sobre datos viejos. */
+const CACHE = { d:{}, get(k){ return this.d[k]; }, put(k, v){ this.d[k] = { v, t: Date.now(), h: JSON.stringify(v) }; },
+  limpiar(){ this.d = {}; } };
+let turno = 0;
+function refrescando(on){
+  $('#app').classList.toggle('refrescando', on);
+  let b = $('#actualizando');
+  if(on && !b){ b = document.createElement('div'); b.id='actualizando'; b.innerHTML='<span class="giro"></span> Actualizando…'; document.body.appendChild(b); }
+  if(b) b.classList.toggle('on', on);
+}
+/**
+ * Carga una vista con caché. clave: identificador; pedir: () => promesa con los datos; pintar: (datos) => dibuja.
+ * Mientras llega lo fresco: se ve lo guardado, con la edición bloqueada.
+ */
+async function conCache(clave, cargandoTxt, pedir, pintar){
+  const mio = ++turno;
+  try { const v = await pedir(false); if(mio === turno) pintar(v); }
+  catch(e){ if(mio !== turno) return; $('#app').innerHTML = `<div class="panel vacio"><b>No se pudo cargar</b>${esc(e.message||e)}<br><br><button class="btn" onclick="ir(S.vista)">Reintentar</button></div>`; fallo(e); }
+}
+async function conCacheAntiguo(clave, cargandoTxt, pedir, pintar){
+  const mio = ++turno, c = CACHE.get(clave);
+  if(c){ pintar(c.v); if(Date.now() - c.t < 5000) return; refrescando(true); }
+  else { refrescando(false); $('#app').innerHTML = `<div class="cargando">${cargandoTxt}</div>`; }
+  try {
+    const v = await (c ? pedir(true) : pedir(false));
+    const h = JSON.stringify(v), viejo = CACHE.get(clave);
+    CACHE.put(clave, v);
+    if(mio !== turno) return;                                   // el usuario ya se fue a otra vista
+    if(!c || !viejo || viejo.h !== h) pintar(v);
+  } catch(e){
+    if(mio !== turno) return;
+    if(!c) $('#app').innerHTML = `<div class="panel vacio"><b>No se pudo cargar</b>${esc(e.message||e)}<br><br><button class="btn" onclick="ir(S.vista)">Reintentar</button></div>`;
+    fallo(e);
+  } finally { if(mio === turno) refrescando(false); }
+}
+/** Precarga en segundo plano (no dibuja). */
+function precargar(){}
+function precargarAntiguo(clave, fn, ...args){
+  if(CACHE.get(clave)) return;
+  apiFondo(fn, ...args).then(v => { if(!CACHE.get(clave)) CACHE.put(clave, v); }).catch(()=>{});
+}
+function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='on'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='', err?6000:2600); }
+function fallo(e){ console.error(e); toast(e && e.message ? e.message : String(e), true);
+  const c = $('#app .cargando'); if(c) c.outerHTML = `<div class="panel vacio"><b>No se pudo cargar</b>${esc(e && e.message ? e.message : e)}<br><br><button class="btn" onclick="ir(S.vista)">Reintentar</button></div>`; }
+function modal(html){ $('#modal').innerHTML = html; $('#velo').classList.add('on'); const f=$('#modal input,#modal select'); if(f) f.focus(); }
+function cerrar(){ $('#velo').classList.remove('on'); }
+$('#velo').addEventListener('mousedown', e => { if(e.target.id==='velo') cerrar(); });
+const opts = (lista, sel, vacio) => (vacio!==undefined?`<option value="">${vacio}</option>`:'') + (sel && !lista.includes(sel) ? [sel].concat(lista) : lista).map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+
+/* ============ navegación ============ */
+$('#nav').addEventListener('click', e => { const b=e.target.closest('button'); if(b) ir(b.dataset.v); });
+function ir(v){
+  if(!S.ini) return;                                       // la app aún está abriendo
+  turno++; refrescando(false);
+  S.vista = v;
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
+  ({revisar:vRevisar, mes:vMes, importar:vImportar, historial:vHistorial, reglas:vReglas, fijos:vFijos})[v]();
+}
+function setPend(n){ const b=$('#nPend'); b.textContent=n; b.hidden=!n; }
+
+/* ============ REVISAR ============ */
+async function vRevisar(){
+  await conCache('pend', 'Cargando pendientes…', bg => (bg ? apiFondo : api)('apiPendientes'), lista => {
+    S.pend = lista.map(m => Object.assign({}, m, { elegido: m.sugerencia || '', recordar: !m.tieneRegla }));
+    S.foco = 0; setPend(lista.length); pintarRevisar();
+  });
+}
+const grupoDe = m => !m.sugerencia || m.sugerencia==='PREGUNTAR' ? 0 : m.sugerencia==='IGNORAR' ? 2 : 1;
+const GRUPOS = ['Por decidir', 'Con sugerencia', 'Se ignorarán (movimientos internos, pagos de tarjeta, sueldo…)'];
+function filtrados(){
+  return S.pend.filter(m => S.filtro==='TODOS' || m.persona===S.filtro)
+    .sort((a,b) => grupoDe(a)-grupoDe(b) || (a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0));
+}
+function pintarRevisar(){
+  const L = filtrados();
+  const decididos = S.pend.filter(m => m.elegido).length;
+  if(!S.pend.length){
+    $('#app').innerHTML = `<div class="panel vacio"><b>Todo revisado ✓</b>No hay movimientos pendientes. Suban cartolas en <button class="link" onclick="ir('importar')">Importar</button>.</div>`;
+    return;
+  }
+  $('#app').innerHTML = `
+  <div class="bar">
+    <h2>Revisar</h2><span class="muted">${S.pend.length} pendientes</span>
+    <select id="fPer">${['TODOS',...S.ini.personas].map(p=>`<option value="${p}" ${p===S.filtro?'selected':''}>${p==='TODOS'?'Todos':cap(p)}</option>`).join('')}</select>
+    <span class="grow"></span>
+    <span class="muted small atajos">Atajos: <span class="kbd">↑</span><span class="kbd">↓</span> moverse · <span class="kbd">C</span> compartido · <span class="kbd">O</span> del otro · <span class="kbd">P</span> personal · <span class="kbd">I</span> ignorar · <span class="kbd">R</span> recordar</span>
+    <button class="btn primary" id="bGuardar" ${decididos?'':'disabled'}>Guardar ${decididos} decididos</button>
+  </div>
+  <div class="panel rev-panel">
+  <table class="rev-tabla">
+    <thead><tr><th>Fecha</th><th>Quién</th><th>Detalle del banco</th><th class="num">Monto</th><th>Ítem</th><th>Categoría</th><th>Decisión</th><th></th></tr></thead>
+    <tbody>${L.map((m,i)=>(i===0||grupoDe(L[i-1])!==grupoDe(m) ? `<tr class="grupo"><td colspan="8">${GRUPOS[grupoDe(m)]} · ${L.filter(x=>grupoDe(x)===grupoDe(m)).length}</td></tr>` : '') + filaRev(m,i)).join('')}</tbody>
+  </table></div>
+  <p class="muted small">Amarillo = falta decidir. La decisión con borde punteado es una sugerencia de las reglas: se guarda igual si no la cambian. Marcar "Recordar" crea (o actualiza) una regla con ese patrón. <b>De Romina / De Mario</b> = lo pagó uno pero era todo del otro: se cobra completo. Para otro porcentaje usen Editar en la pantalla Mes.</p>`;
+  $('#fPer').onchange = e => { S.filtro = e.target.value; S.foco=0; pintarRevisar(); };
+  $('#bGuardar').onclick = guardarRevisar;
+  const tb = $('.rev-tabla tbody');
+  tb.addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if(!tr) return;
+    const i = +tr.dataset.i; S.foco = i; marcarFoco();
+    const b = e.target.closest('.seg button');
+    if(b) elegir(i, b.dataset.e);
+    if(e.target.closest('.quitar')) quitar(filtrados()[i]);
+  });
+  tb.addEventListener('input', e => {
+    const tr = e.target.closest('tr'); const m = filtrados()[+tr.dataset.i];
+    if(e.target.classList.contains('item')) m.item = e.target.value;
+    if(e.target.classList.contains('cat')) m.categoria = e.target.value;
+    if(e.target.classList.contains('rec')) { m.recordar = e.target.checked; $('.pat', tr).style.display = m.recordar?'':'none'; }
+    if(e.target.classList.contains('pat')) m.patron = e.target.value;
+  });
+  marcarFoco();
+}
+function filaRev(m,i){
+  const seg = ESTADOS_UI.map(e => `<button data-e="${e}" class="${CLASE(e)} ${m.elegido===e?'on':''} ${m.elegido===e&&m.elegido===m.sugerencia&&!m.tocado?'sug':''}" title="${e==='DEL OTRO'?'Lo pagó '+cap(m.persona)+', pero es 100% de '+cap(otraPersona(m.persona)):''}">${e==='DEL OTRO'?'De '+cap(otraPersona(m.persona)):ETQ[e]}</button>`).join('');
+  return `<tr class="row-rev ${m.elegido?'':'falta'}" data-i="${i}">
+    <td>${fCorta(m.fecha)}</td>
+    <td><span class="who ${m.persona}">${cap(m.persona)}</span></td>
+    <td class="c-det det">${esc(m.detalle)}<span class="src">${esc(m.fuente)} · ${esc(m.tipo||'')}</span>${m.nota?`<span class="nota">${esc(m.nota)}</span>`:''}</td>
+    <td class="num ${m.monto<0?'neg':''}">${clp(m.monto)}</td>
+    <td class="c-item"><input class="item" value="${esc(m.item)}">
+      <label class="recl" title="Crear o actualizar una regla para este comercio"><input type="checkbox" class="rec" ${m.recordar?'checked':''}>Recordar<input class="pat" title="Patrón de la regla" value="${esc(m.patron)}" style="${m.recordar?'':'display:none'}"></label></td>
+    <td><select class="cat">${opts(S.ini.categorias, m.categoria, '—')}</select></td>
+    <td><div class="seg">${seg}</div></td>
+    <td class="c-x"><button class="quitar" title="Quitar este movimiento (se puede volver a importar)" style="border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px">✕</button></td>
+  </tr>`;
+}
+function elegir(i, e){
+  const m = filtrados()[i]; if(!m) return;
+  m.elegido = m.elegido===e && m.tocado ? '' : e; m.tocado = true;
+  const tr = $(`tr[data-i="${i}"]`); tr.outerHTML = filaRev(m,i);
+  marcarFoco(); actualizarBoton();
+}
+function actualizarBoton(){ const n=S.pend.filter(m=>m.elegido).length; const b=$('#bGuardar'); if(b){ b.disabled=!n; b.textContent=`Guardar ${n} decididos`; } }
+function marcarFoco(){ $$('tr.row-rev').forEach(tr => tr.classList.toggle('focus', +tr.dataset.i===S.foco)); }
+document.addEventListener('keydown', e => {
+  if(S.vista!=='revisar' || $('#velo').classList.contains('on') || $('#app').classList.contains('refrescando')) return;
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) { if(e.key==='Escape') document.activeElement.blur(); return; }
+  const L = filtrados(); if(!L.length) return;
+  const k = e.key.toLowerCase();
+  if(k==='arrowdown' || k==='j'){ S.foco=Math.min(L.length-1,S.foco+1); marcarFoco(); $(`tr[data-i="${S.foco}"]`).scrollIntoView({block:'nearest'}); e.preventDefault(); }
+  else if(k==='arrowup' || k==='k'){ S.foco=Math.max(0,S.foco-1); marcarFoco(); $(`tr[data-i="${S.foco}"]`).scrollIntoView({block:'nearest'}); e.preventDefault(); }
+  else if(k==='c'||k==='p'||k==='i'||k==='o'){ elegir(S.foco, {c:'COMPARTIDO',o:'DEL OTRO',p:'PERSONAL',i:'IGNORAR'}[k]); if(S.foco<L.length-1){S.foco++; marcarFoco();} }
+  else if(k==='r'){ const m=L[S.foco]; m.recordar=!m.recordar; $(`tr[data-i="${S.foco}"]`).outerHTML=filaRev(m,S.foco); marcarFoco(); }
+});
+async function quitar(m){
+  if(!confirm('¿Quitar "'+m.detalle+'" ('+clp(m.monto)+')? Podrás volver a importarlo subiendo la cartola de nuevo.')) return;
+  try { await guardar('apiEliminar', [[m.id]], {pend:true}); S.pend = S.pend.filter(x=>x.id!==m.id); setPend(S.pend.length); pintarRevisar(); toast('Quitado'); }
+  catch(e){ fallo(e); }
+}
+async function guardarRevisar(){
+  const cambios = S.pend.filter(m=>m.elegido).map(m => ({ id:m.id, estado:m.elegido, item:m.item, categoria:m.categoria,
+    recordar: m.recordar, patron: m.patron }));
+  const b=$('#bGuardar'); b.disabled=true; b.textContent='Guardando…';
+  try {
+    const r = await guardar('apiDecidir', [cambios], {pend:true, mes:S.mes});
+    toast(`${r.guardados} guardados` + (r.reglasNuevas?` · ${r.reglasNuevas} reglas nuevas`:''));
+    vRevisar();
+  } catch(e){ fallo(e); actualizarBoton(); }
+}
+
+/* ============ MES ============ */
+async function vMes(mes){
+  S.mes = mes || S.mes || S.ini.mesActual;
+  const m = S.mes;
+  await conCache('mes:'+m, 'Cargando '+nomMes(m)+'…', bg => (bg ? apiFondo : api)('apiMes', m), D => { S.datosMes = D; pintarMes(); });
+  if(S.mes === m){ precargar('mes:'+sumMes(m,-1), 'apiMes', sumMes(m,-1)); precargar('mes:'+sumMes(m,1), 'apiMes', sumMes(m,1)); }
+}
+S.fMes = { persona:'TODOS', cat:'', q:'', orden:'fecha', asc:true };
+function filtroMes(m, nombre){
+  const F = S.fMes;
+  if(F.persona!=='TODOS' && m.persona!==F.persona) return false;
+  if(F.cat && (m.categoria||'SIN CATEGORÍA')!==F.cat) return false;
+  if(F.q){ const t=(nombre||'')+' '+(m.item||'')+' '+(m.detalle||'')+' '+(m.nota||''); if(!t.toLowerCase().includes(F.q.toLowerCase())) return false; }
+  return true;
+}
+function ordenar(L){
+  const {orden, asc} = S.fMes, k = asc?1:-1;
+  const v = m => orden==='monto' ? m.monto : orden==='item' ? (m.item||m.detalle||'').toLowerCase() : orden==='quien' ? m.persona : orden==='cat' ? (m.categoria||'') : m.fecha;
+  return L.slice().sort((a,b) => v(a)<v(b)?-k : v(a)>v(b)?k : (a.fecha<b.fecha?-1:1));
+}
+function pintarMes(){
+  const D = S.datosMes, [A,B] = S.ini.personas, bal = D.balance, F = S.fMes;
+  const porId = {}; D.movimientos.forEach(m => porId[m.id] = m);
+  const comp = D.movimientos.filter(m=>m.estado==='COMPARTIDO');
+  const pend = D.movimientos.filter(m=>m.estado==='PENDIENTE').length;
+  const total = comp.reduce((s,m)=>s+m.monto,0);
+  const saldado = bal.deuda>0 ? bal.pendiente<=0 : true;
+  // ---- fijos (arriba) ----
+  const fijosV = D.fijos.filter(f => {
+    const ms = f.movs.map(id=>porId[id]);
+    const base = ms[0] || { persona:f.persona, categoria:f.categoria, item:f.nombre };
+    return filtroMes(base, f.nombre);
+  });
+  const totFijos = {}; [A,B].forEach(p => totFijos[p] = 0);
+  D.fijos.forEach(f => f.movs.forEach(id => { const m=porId[id]; if(m.estado==='COMPARTIDO') totFijos[m.persona]+=m.monto; }));
+  // ---- otros gastos (abajo) ----
+  const otrosBase = D.movimientos.filter(m => !m.fijoAsignado && (m.estado==='COMPARTIDO' || (S.verTodos && (m.estado==='PERSONAL'||m.estado==='IGNORAR'))));
+  const otros = ordenar(otrosBase.filter(m => filtroMes(m)));
+  const sumOtros = otros.filter(m=>m.estado==='COMPARTIDO').reduce((s,m)=>s+m.monto,0);
+  const ocultos = D.movimientos.filter(m=>!m.fijoAsignado && (m.estado==='PERSONAL'||m.estado==='IGNORAR')).length;
+  // ---- tabla dinámica categoría × persona ----
+  const piv = {}; comp.forEach(m => { const c=m.categoria||'SIN CATEGORÍA'; piv[c]=piv[c]||{[A]:0,[B]:0}; piv[c][m.persona]+=m.monto; });
+  const pivL = Object.entries(piv).sort((a,b)=>(b[1][A]+b[1][B])-(a[1][A]+a[1][B]));
+  const cats = Array.from(new Set(D.movimientos.map(m=>m.categoria||'SIN CATEGORÍA').concat(D.fijos.map(f=>f.categoria||'SIN CATEGORÍA')))).sort();
+  const hayPres = Object.keys(D.presupuesto||{}).length > 0;
+  const thO = (k, txt, cls='') => `<th class="${cls} ord" data-o="${k}">${txt}${F.orden===k?(F.asc?' ▲':' ▼'):''}</th>`;
+  const filtrando = F.persona!=='TODOS' || F.cat || F.q;
+  $('#app').innerHTML = `
+  <div class="bar mesnav">
+    <button class="btn libre" onclick="vMes(sumMes(S.mes,-1))">‹</button>
+    <h2 style="min-width:190px;text-align:center">${nomMes(S.mes)}</h2>
+    <button class="btn libre" onclick="vMes(sumMes(S.mes,1))">›</button>
+    ${pend?`<span class="muted small">· <button class="link" onclick="ir('revisar')">${pend} pendientes de revisar</button></span>`:''}
+    <span class="grow"></span>
+    <span class="mesacc">${D.cierre?'':`<button class="btn" onclick="formGasto()">+ Gasto manual</button>`}
+    <button class="btn primary" onclick="formSaldo()">Registrar pago</button>
+    ${D.cierre?'':`<button class="btn" onclick="cerrarMes()">Cerrar mes</button>`}</span>
+  </div>
+  ${D.cierre?`<div class="cerrado">🔒 <b>Mes cerrado</b> por ${cap(D.cierre.por)} el ${esc(String(D.cierre.fecha).slice(0,10).split('-').reverse().join('/'))}${D.cierre.hoja?(/^PENDIENTE/.test(D.cierre.hoja)?' · el resumen se está escribiendo en la planilla':` · resumen en la hoja <b>${esc(D.cierre.hoja)}</b> de la planilla`):''}. No se puede modificar; lo que llegue tarde de este mes se cuenta en el siguiente. <button class="link" onclick="reabrirMes()">Reabrir</button></div>`:''}
+  <div class="cards">
+    <div class="card"><div class="lbl">${cap(A)} pagó</div><div class="val">${clp(D.total[A])}</div></div>
+    <div class="card"><div class="lbl">${cap(B)} pagó</div><div class="val">${clp(D.total[B])}</div></div>
+    <div class="card"><div class="lbl">Total compartido</div><div class="val">${clp(total)}</div><div class="sub muted">${comp.length} mov. · corresponde ${cap(A)} ${clp(D.corresponde[A])} · ${cap(B)} ${clp(D.corresponde[B])}</div></div>
+    <div class="card bal ${saldado?'ok':''}">
+      <div class="lbl">${bal.deuda? `${cap(bal.deudor)} le debe a ${cap(bal.acreedor)}`:'Están a mano'}</div>
+      <div class="val">${clp(bal.deuda)}</div>
+      <div class="sub">${bal.deuda? (saldado?'Saldado ✓':`Pagado ${clp(bal.pagado)} · falta ${clp(bal.pendiente)}`) : ''}</div>
+    </div>
+  </div>
+  <div class="panel filtros">
+    <div class="seg fper">${['TODOS',A,B].map(p=>`<button data-p="${p}" class="${F.persona===p?'on COMPARTIDO':''}">${p==='TODOS'?'Todos':cap(p)}</button>`).join('')}</div>
+    <select id="fCat"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${c===F.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input id="fQ" placeholder="Buscar ítem o detalle…" value="${esc(F.q)}">
+    <label class="small muted"><input type="checkbox" id="verTodos" ${S.verTodos?'checked':''}> ver personales e ignorados (${ocultos})</label>
+    ${filtrando?'<button class="link small" id="fLimpiar">Quitar filtros</button>':''}
+  </div>
+
+  <div class="panel">
+    <div class="ptit"><b>Gastos fijos</b><span class="muted small">${cap(A)} ${clp(totFijos[A])} · ${cap(B)} ${clp(totFijos[B])}</span></div>
+    ${fijosV.length?`<table class="tfijo"><thead><tr><th>Fijo</th><th>Quién</th><th>Categoría</th><th class="num">Referencia</th><th>Fecha</th><th class="num">Monto del mes</th><th></th></tr></thead><tbody>
+    ${fijosV.map(f=>{ const ms=f.movs.map(id=>porId[id]); const m0=ms[0];
+      return `<tr class="${f.estado==='PENDIENTE'?'fpend':''}">
+      <td class="det">${esc(f.nombre)}${m0?`<span class="src">↳ ${esc(ms.map(m=>m.item||m.detalle).join(' + '))}${m0.fijo&&m0.fijo!=='-'?' · vinculado a mano':''}</span>`:''}</td>
+      <td><span class="who ${m0?m0.persona:f.persona}">${cap(m0?m0.persona:f.persona)}</span></td>
+      <td class="small">${esc(f.categoria||'—')}</td>
+      <td class="num small muted">${clp(f.montoRef)}</td>
+      <td class="small">${m0?fCorta(m0.fecha):'—'}</td>
+      <td class="num ${f.monto<0?'neg':''}">${m0?clp(ms.reduce((t,m)=>t+m.monto,0)):'<span class="est pendf">Pendiente</span>'}${f.estado==='POR REVISAR'?'<span class="nota">falta decidir en Revisar</span>':''}</td>
+      <td class="facc">${D.cierre ? (m0?`<button class="link" onclick="editar('${esc(m0.id)}')">Ver</button>`:'') : m0 ? `<button class="link" onclick="editar('${esc(m0.id)}')">Editar</button> · <button class="link" onclick="desvincular('${esc(f.nombre)}')">Desvincular</button>`
+        : `<button class="link" onclick="formGasto('${esc(f.nombre)}')">Agregar</button> · <button class="link" onclick="vincular('${esc(f.nombre)}')">Vincular…</button>`}</td></tr>`;}).join('')}
+    </tbody></table>`:'<div class="vacio" style="padding:20px">Ningún fijo con estos filtros.</div>'}
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="ptit"><b>Otros gastos</b><span class="muted small">${otros.length} mov. · ${clp(sumOtros)}${filtrando?' (filtrado)':''}</span></div>
+    ${otros.length ? `<table class="tmes"><thead><tr>${thO('fecha','Fecha')}${thO('quien','Quién')}${thO('item','Ítem')}${thO('cat','Categoría')}${thO('monto','Monto','num')}<th></th></tr></thead><tbody>
+    ${otros.map(m=>`<tr class="${m.estado!=='COMPARTIDO'?'apagado':''}">
+      <td>${fCorta(m.fecha)}</td><td><span class="who ${m.persona}">${cap(m.persona)}</span></td>
+      <td class="det">${esc(m.item||m.detalle)}${etqReparto(m)}${m.estado!=='COMPARTIDO'?` <span class="est ${m.estado}">${ETQ[m.estado]}</span>`:''}<span class="src">${esc(m.origen==='CARTOLA'?m.detalle+' · '+m.fuente:m.origen==='FIJO'?'Fijo':'Manual')}</span>${m.nota?`<span class="nota">${esc(m.nota)}</span>`:''}</td>
+      <td class="small">${esc(m.categoria||'—')}</td>
+      <td class="num ${m.monto<0?'neg':''}">${clp(m.monto)}</td>
+      <td><button class="link" onclick="editar('${esc(m.id)}')">Editar</button></td></tr>`).join('')}
+    </tbody></table>` : `<div class="vacio" style="padding:24px">${filtrando?'Nada con estos filtros.':'Sin otros gastos compartidos aún.'}</div>`}
+  </div>
+
+  <div class="grid2b">
+    <div class="panel">
+      <div class="ptit"><b>Tabla dinámica · categoría × persona</b><span class="muted small">clic en un monto para filtrar</span></div>
+      ${pivL.length?`<table class="piv"><thead><tr><th>Categoría</th><th class="num">${cap(A)}</th><th class="num">${cap(B)}</th><th class="num">Total</th><th class="num c-ant" title="Comparado con ${nomMes(D.mesAnterior)}">vs ${MESES[+D.mesAnterior.slice(5)-1].slice(0,3)}</th>${hayPres?'<th class="c-pre">Presupuesto</th>':''}</tr></thead><tbody>
+      ${pivL.map(([c,v])=>{ const t=v[A]+v[B], ant=D.anterior[c]||0, pre=D.presupuesto[c]||0, d=ant?Math.round((t-ant)/Math.abs(ant)*100):null;
+        return `<tr><td>${esc(c)}</td>
+        <td class="num"><button class="celda" data-p="${A}" data-c="${esc(c)}">${v[A]?clp(v[A]):'—'}</button></td>
+        <td class="num"><button class="celda" data-p="${B}" data-c="${esc(c)}">${v[B]?clp(v[B]):'—'}</button></td>
+        <td class="num"><button class="celda" data-p="TODOS" data-c="${esc(c)}"><b>${clp(t)}</b></button></td>
+        <td class="num small c-ant ${d>0?'sube':d<0?'baja':''}" title="${nomMes(D.mesAnterior)}: ${clp(ant)}">${d===null?'—':(d>0?'▲ ':'▼ ')+Math.abs(d)+'%'}</td>
+        ${hayPres?`<td class="c-pre">${pre?`<div class="pres"><div class="catbar"><i style="width:${Math.min(100,t/pre*100)}%;background:${t>pre?'var(--red)':'var(--ok)'}"></i></div><span class="small ${t>pre?'neg':'muted'}">${Math.round(t/pre*100)}% de ${clp(pre)}</span></div>`:'<span class="muted small">—</span>'}</td>`:''}</tr>`;}).join('')}
+      </tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>${clp(D.total[A])}</b></td><td class="num"><b>${clp(D.total[B])}</b></td><td class="num"><b>${clp(total)}</b></td><td class="c-ant"></td>${hayPres?'<td class="c-pre"></td>':''}</tr></tfoot></table>`:'<p class="muted small pad">—</p>'}
+    </div>
+    <div class="panel pad"><b>Pagos registrados</b>
+      ${D.saldos.length ? D.saldos.map(s=>`<div class="catrow" style="grid-template-columns:1fr auto auto"><span class="small">${cap(s.de)} → ${cap(s.para)} · ${fCorta(s.fecha)}${s.nota?' · '+esc(s.nota):''}</span><span class="num small">${clp(s.monto)}</span><button class="link small" onclick="borrarSaldo('${s.id}')">quitar</button></div>`).join('')
+        : '<p class="muted small" style="margin:6px 0 0">Aún no hay pagos registrados este mes. Cuando uno le transfiera al otro, usen "Registrar pago".</p>'}
+    </div>
+  </div>`;
+  $$('.fper button').forEach(b => b.onclick = () => { F.persona = b.dataset.p; pintarMes(); });
+  $('#fCat').onchange = e => { F.cat = e.target.value; pintarMes(); };
+  $('#fQ').oninput = e => { const pos=e.target.selectionStart; F.q = e.target.value; pintarMes(); const n=$('#fQ'); n.focus(); n.setSelectionRange(pos,pos); };
+  $('#verTodos').onchange = e => { S.verTodos = e.target.checked; pintarMes(); };
+  if($('#fLimpiar')) $('#fLimpiar').onclick = () => { F.persona='TODOS'; F.cat=''; F.q=''; pintarMes(); };
+  $$('th.ord').forEach(th => th.onclick = () => { const k=th.dataset.o; F.asc = F.orden===k ? !F.asc : k!=='monto'; F.orden=k; pintarMes(); });
+  $$('.celda').forEach(b => b.onclick = () => { F.persona=b.dataset.p; F.cat=b.dataset.c; pintarMes(); $('.tfijo, .tmes, .vacio') && document.querySelector('.filtros').scrollIntoView({behavior:'smooth'}); });
+}
+async function cerrarMes(){
+  const D = S.datosMes, pend = D.movimientos.filter(m=>m.estado==='PENDIENTE').length;
+  const msg = `¿Cerrar ${nomMes(S.mes)}?\n\n• Se guarda el resumen en una hoja nueva de la planilla (formato de siempre) y se les envía un correo a los dos con el balance. Ocurre en menos de una hora.\n• El mes queda bloqueado (se puede reabrir).` +
+    (pend ? `\n\nOJO: quedan ${pend} movimientos por revisar en este mes.` : '');
+  if(!confirm(msg)) return;
+  try { const r = await api('apiCerrarMes', S.mes, { forzar: !!pend, correo: true });
+    toast('Mes cerrado · el resumen y el correo llegan en menos de una hora'); vMes(); } catch(e){ fallo(e); }
+}
+async function reabrirMes(){
+  if(!confirm(`¿Reabrir ${nomMes(S.mes)}? Podrán volver a modificarlo. La hoja de resumen queda como estaba hasta que lo vuelvan a cerrar.`)) return;
+  try { await api('apiReabrirMes', S.mes); toast('Mes reabierto'); vMes(); } catch(e){ fallo(e); }
+}
+function vincular(nombre){
+  const f = S.datosMes.fijos.find(x=>x.nombre===nombre);
+  const cand = S.datosMes.movimientos.filter(m => !m.fijoAsignado && m.estado!=='IGNORAR')
+    .sort((a,b) => (a.persona===f.persona?0:1)-(b.persona===f.persona?0:1) || Math.abs(a.monto-f.montoRef)-Math.abs(b.monto-f.montoRef));
+  modal(`<h3>Vincular "${esc(nombre)}"</h3>
+  <p class="muted small" style="margin-top:-8px">Elige el movimiento del mes que paga este gasto fijo. Quedará como compartido y dentro de "Gastos fijos". Ordenados por quién paga y por cercanía al monto de referencia (${clp(f.montoRef)}).</p>
+  <div class="lista-v">${cand.length ? cand.map((m,i)=>`<label class="opv"><input type="radio" name="vm" value="${esc(m.id)}">
+    <span class="who ${m.persona}">${cap(m.persona)}</span><span class="small">${fCorta(m.fecha)}</span>
+    <span class="grow det">${esc(m.item||m.detalle)}<span class="src">${esc(m.detalle)} · ${esc(m.fuente)}${m.estado!=='COMPARTIDO'?' · '+(ETQ[m.estado]||'Pendiente'):''}</span></span>
+    <span class="num">${clp(m.monto)}</span></label>`).join('') : '<p class="muted">No hay movimientos disponibles este mes.</p>'}</div>
+  <div class="acc"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn primary" id="vOk" ${cand.length?'':'disabled'}>Vincular</button></div>`);
+  if(!cand.length) return;
+  $('#vOk').onclick = async () => {
+    const id = ($('input[name=vm]:checked')||{}).value; if(!id) return toast('Elige un movimiento', true);
+    const m = S.datosMes.movimientos.find(x=>x.id===id);
+    try { await guardar('apiDecidir', [[{ id, estado:'COMPARTIDO', fijo:nombre, categoria: m.categoria || f.categoria || '' }]], vistaMes());
+      cerrar(); toast('Vinculado a '+nombre); vMes(); } catch(e){ fallo(e); }
+  };
+}
+async function desvincular(nombre){
+  const f = S.datosMes.fijos.find(x=>x.nombre===nombre);
+  if(!confirm(`¿Desvincular de "${nombre}"? El movimiento sigue siendo compartido y pasa a "Otros gastos".`)) return;
+  try { await guardar('apiDecidir', [f.movs.map(id => ({ id, estado: S.datosMes.movimientos.find(m=>m.id===id).estado, fijo:'-' }))], vistaMes());
+    toast('Desvinculado'); vMes(); } catch(e){ fallo(e); }
+}
+function formGasto(nombreFijo){
+  const f = nombreFijo ? S.datosMes.fijos.find(x=>x.nombre===nombreFijo) : null;
+  const fecha = S.mes===S.ini.mesActual ? hoy() : S.mes+'-01';
+  modal(`<h3>${f?'Agregar fijo':'Gasto manual'}</h3>
+  <div class="form">
+    <label>Ítem</label><input id="gItem" value="${esc(f?f.nombre:'')}">
+    <label>Quién pagó</label><select id="gPer">${opts(S.ini.personas, f?f.persona:S.ini.yo)}</select>
+    <label>Monto</label><input id="gMonto" type="number" value="${f?f.montoRef:''}" placeholder="Negativo si es un ingreso">
+    <label>Categoría</label><select id="gCat">${opts(S.ini.categorias, f?f.categoria:'', '—')}</select>
+    <label>Fecha</label><input id="gFecha" type="date" value="${fecha}">
+    ${ctrlReparto('g', 50)}
+    <label>Nota</label><input id="gNota">
+  </div>
+  <div class="acc"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn primary" id="gOk">Agregar</button></div>`);
+  enlazarReparto('g', '#gMonto', '#gPer');
+  $('#gOk').onclick = async () => {
+    const g = { item:$('#gItem').value.trim(), persona:$('#gPer').value, monto:$('#gMonto').value, categoria:$('#gCat').value,
+      fecha:$('#gFecha').value, nota:$('#gNota').value, mes:S.mes, origen:f?'FIJO':'MANUAL', reparto:leerReparto('g'), fijo:f?f.nombre:'' };
+    if(!g.item || !Number(g.monto)) return toast('Falta ítem o monto', true);
+    try { await guardar('apiAgregarManual', [g], vistaMes()); cerrar(); toast('Agregado'); vMes(); } catch(e){ fallo(e); }
+  };
+}
+function editar(id){
+  const m = S.datosMes.movimientos.find(x=>x.id===id);
+  modal(`<h3>Editar movimiento</h3>
+  <p class="muted small" style="margin-top:-8px">${esc(m.detalle)} · ${esc(m.fuente)} · ${fCorta(m.fecha)}</p>
+  <div class="form">
+    <label>Ítem</label><input id="eItem" value="${esc(m.item)}">
+    <label>Categoría</label><select id="eCat">${opts(S.ini.categorias, m.categoria, '—')}</select>
+    <label>Monto</label><input id="eMonto" type="number" value="${m.monto}">
+    <label>Quién pagó</label><select id="ePer">${opts(S.ini.personas, m.persona)}</select>
+    <label>Cuenta en el mes</label><input id="eMes" type="month" value="${m.mes}">
+    <label>Estado</label><select id="eEst">${['COMPARTIDO','PERSONAL','IGNORAR','PENDIENTE'].map(e=>`<option value="${e}" ${e===m.estado?'selected':''}>${e==='PENDIENTE'?'Volver a revisar':ETQ[e]}</option>`).join('')}</select>
+    ${ctrlReparto('e', m.reparto)}
+    <label>Gasto fijo</label><select id="eFijo">
+      <option value="" ${!m.fijo?'selected':''}>Automático${m.fijoAsignado&&!m.fijo?' ('+esc(m.fijoAsignado)+')':''}</option>
+      <option value="-" ${m.fijo==='-'?'selected':''}>No es un gasto fijo</option>
+      ${S.datosMes.fijos.map(f=>`<option value="${esc(f.nombre)}" ${m.fijo===f.nombre?'selected':''}>${esc(f.nombre)}</option>`).join('')}</select>
+    <label>Nota</label><input id="eNota" value="${esc(m.nota)}">
+  </div>
+  <div class="acc"><button class="btn izq" id="eDel" style="color:var(--red)">Eliminar</button>
+    ${/^Cuota \d+\/\d+/.test(m.nota||'')?'':'<button class="btn" id="eCuo" title="El monto se reparte en varios meses">Dividir en cuotas…</button>'}
+    <button class="btn" onclick="cerrar()">Cancelar</button><button class="btn primary" id="eOk">Guardar</button></div>`);
+  if($('#eCuo')) $('#eCuo').onclick = async () => {
+    const n = Number(prompt(`¿En cuántas cuotas? (${clp(m.monto)} en total)\nEste movimiento queda como cuota 1 y se crean las siguientes en los meses que vienen.`, '3'));
+    if(!(n>=2)) return;
+    try { const r = await guardar('apiDividirCuotas', [id, n], vistaMes()); cerrar(); toast(`Dividido en ${r.cuotas} cuotas de ${clp(r.valor)}`); vMes(); } catch(e){ fallo(e); }
+  };
+  enlazarReparto('e', '#eMonto', '#ePer', '#eEst');
+  $('#eOk').onclick = async () => {
+    try { await guardar('apiDecidir', [[{ id, estado:$('#eEst').value, item:$('#eItem').value, categoria:$('#eCat').value,
+      monto:$('#eMonto').value, persona:$('#ePer').value, mes:$('#eMes').value, nota:$('#eNota').value, reparto:leerReparto('e'), fijo:$('#eFijo').value }]], vistaMes());
+      cerrar(); toast('Guardado'); vMes(); } catch(e){ fallo(e); }
+  };
+  $('#eDel').onclick = async () => { if(!confirm(m.origen==='CARTOLA' ? '¿Eliminar este movimiento del banco? Podrás volver a importarlo subiendo la cartola.' : '¿Eliminar este gasto?')) return;
+    try { await guardar('apiEliminar', [[id]], vistaMes()); cerrar(); toast('Eliminado'); vMes(); } catch(e){ fallo(e); } };
+}
+function formSaldo(){
+  const b = S.datosMes.balance;
+  modal(`<h3>Registrar pago</h3>
+  <div class="form">
+    <label>De</label><select id="sDe">${opts(S.ini.personas, b.deudor)}</select>
+    <label>Para</label><select id="sPara">${opts(S.ini.personas, b.acreedor)}</select>
+    <label>Monto</label><input id="sMonto" type="number" value="${Math.max(0,b.pendiente)}">
+    <label>Fecha</label><input id="sFecha" type="date" value="${hoy()}">
+    <label>Nota</label><input id="sNota" placeholder="Ej: transferencia">
+  </div>
+  <div class="acc"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn primary" id="sOk">Registrar</button></div>`);
+  $('#sOk').onclick = async () => {
+    const s = { mes:S.mes, de:$('#sDe').value, para:$('#sPara').value, monto:$('#sMonto').value, fecha:$('#sFecha').value, nota:$('#sNota').value };
+    if(s.de===s.para || !Number(s.monto)) return toast('Revisa los datos', true);
+    try { await guardar('apiRegistrarSaldo', [s], vistaMes()); cerrar(); toast('Pago registrado'); vMes(); } catch(e){ fallo(e); }
+  };
+}
+async function borrarSaldo(id){ if(!confirm('¿Quitar este pago?')) return; try{ await guardar('apiEliminarSaldo', [id], vistaMes()); vMes(); }catch(e){ fallo(e); } }
+async function refrescarPend(){ try{ const i = await apiFondo('apiInicio'); setPend(i.pendientes); }catch(e){} }
+
+/* ============ IMPORTAR ============ */
+function vImportar(){
+  $('#app').innerHTML = `
+  <div class="bar"><h2>Importar</h2><span class="grow"></span>
+    <label>Las cartolas son de <select id="iPer">${opts(S.ini.personas, S.ini.yo)}</select></label></div>
+  <div class="grid2">
+    <div>
+      <label class="drop" id="drop"><input type="file" id="iFile" multiple accept=".xls,.xlsx,.pdf" hidden>
+        <b>Arrastra aquí los Excel del banco o el PDF del estado de cuenta</b><br><span class="muted">o haz clic para elegirlos · puedes subir varios a la vez</span></label>
+      <div class="res" id="res"></div>
+    </div>
+    <div class="panel pad">
+      <b>Tarjeta de crédito Santander</b>
+      <p class="muted small" style="margin:4px 0 8px">Copia la tabla de movimientos desde la web de Santander y pégala aquí.</p>
+      <textarea id="iTxt" placeholder="Fecha	Tipo	Detalle	Monto cargo	Monto abono"></textarea>
+      <div class="acc" style="margin-top:8px"><button class="btn" id="iPegarPdf" title="Si el PDF no se pudo leer: pega aquí el texto copiado del PDF">Cruzar texto de estado de cuenta</button><button class="btn primary" id="iPegar">Importar texto</button></div>
+    </div>
+  </div>
+  <div id="cruce"></div>
+  <div class="panel" style="margin-top:16px">
+    <div class="pad" style="padding-bottom:4px"><b>Importaciones</b> <span class="muted small">· "Deshacer" borra todos los movimientos de esa importación (también los ya decididos), para poder subir el archivo de nuevo.</span></div>
+    <div id="lotes"><div class="cargando">Cargando…</div></div>
+  </div>
+  <div class="panel pad" style="margin-top:16px">
+    <b>Qué se puede subir</b>
+    <ul class="small muted" style="margin:6px 0 0;padding-left:18px">
+      <li>Santander cuenta corriente · BancoEstado CuentaRUT y tarjeta · Falabella cuenta corriente y tarjeta (descargas originales, sin editar).</li>
+      <li>Se reconoce el banco por las columnas, no por el nombre del archivo. En Santander y BancoEstado la persona se detecta sola; en Falabella se usa la que elijas arriba.</li>
+      <li>Puedes subir períodos que se traslapan: lo ya importado no se duplica. Se omiten movimientos anteriores al ${esc(S.ini.fechaInicio)}.</li>
+      <li><b>Estado de cuenta en PDF (tarjeta Santander):</b> no importa nada solo; lo cruza con lo que ya está en la app y te muestra qué falta (por ejemplo, las cuotas) y qué sobra (duplicados).</li>
+    </ul>
+  </div>`;
+  cargarLotes();
+  const drop = $('#drop');
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => subir(e.dataTransfer.files));
+  $('#iFile').onchange = e => { subir(e.target.files); e.target.value=''; };
+  $('#iPegarPdf').onclick = async () => {
+    const texto = $('#iTxt').value; if(!texto.trim()) return;
+    const linea = agregarRes('Texto del estado de cuenta…');
+    try { await mostrarCruce(texto.split(/\r?\n/), 'texto pegado', linea); }
+    catch(e){ linea.className='err'; linea.textContent='Estado de cuenta: '+(e.message||e); }
+  };
+  $('#iPegar').onclick = async () => {
+    const texto = $('#iTxt').value; if(!texto.trim()) return;
+    const linea = agregarRes('Texto pegado…');
+    try { const r = await api('apiImportarPegado', { texto, persona:$('#iPer').value }); resumenRes(linea, r); $('#iTxt').value=''; refrescarPend(); cargarLotes(); }
+    catch(e){ linea.className='err'; linea.textContent='Texto pegado: '+(e.message||e); }
+  };
+}
+async function cargarLotes(){
+  try {
+    const c = CACHE.get('lotes');
+    const L = c && Date.now() - c.t < 5000 ? c.v : await (c ? apiFondo : api)('apiLotes');
+    CACHE.put('lotes', L);
+    if(!$('#lotes')) return;
+    $('#lotes').innerHTML = L.length ? `<div class="scroll"><table><thead><tr><th>Importado</th><th>Archivo</th><th>Fuente</th><th>Quién</th><th>Período</th><th class="num">Movimientos</th><th></th></tr></thead><tbody>
+      ${L.map((l,i)=>`<tr><td class="small">${esc(l.importado.replace(/^\S+ /,''))}</td><td class="small">${esc(l.archivo)}</td><td>${esc(l.fuente)}</td>
+        <td><span class="who ${l.persona}">${cap(l.persona)}</span></td><td class="small">${fCorta(l.desde)} – ${fCorta(l.hasta)}</td>
+        <td class="num">${l.total}${l.pendientes?` <span class="muted small">(${l.pendientes} pend.)</span>`:''}</td>
+        <td><button class="link" data-l="${i}" style="color:var(--red)">Deshacer</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="vacio" style="padding:20px">Aún no hay importaciones.</div>';
+    $$('#lotes button[data-l]').forEach(b => b.onclick = async () => {
+      const l = L[+b.dataset.l], dec = l.total - l.pendientes;
+      if(!confirm(`¿Deshacer "${l.archivo}"? Se borrarán ${l.total} movimientos` + (dec?`, incluidos ${dec} ya decididos (saldrán de sus meses)`:'') + '.')) return;
+      try { const n = await api('apiDeshacerLote', l.lote); toast(n+' movimientos borrados'); cargarLotes(); refrescarPend(); } catch(e){ fallo(e); }
+    });
+  } catch(e){ fallo(e); }
+}
+function agregarRes(txt){ const d=document.createElement('div'); d.textContent=txt; $('#res').prepend(d); return d; }
+function resumenRes(el, r){
+  el.innerHTML = `<b>${esc(r.archivo)}</b> → ${esc(r.fuente)} de ${cap(r.persona)}: <b>${r.nuevos} nuevos</b>` +
+    (r.duplicados?` · ${r.duplicados} ya estaban`:'') + (r.corregidos?` · <b>${r.corregidos} devolución${r.corregidos>1?'es':''} corregida${r.corregidos>1?'s':''}</b> (estaba${r.corregidos>1?'n':''} como gasto)`:'') + (r.antiguos?` · ${r.antiguos} anteriores a la fecha de inicio`:'') +
+    (r.posibles?` · <b style="color:#8a5a00">${r.posibles} posibles duplicados</b> (revisa la nota)`:'') +
+    (r.nuevos?` · <button class="link" onclick="ir('revisar')">revisar</button>`:'');
+}
+/* ---- PDF del estado de cuenta: pdf.js extrae el texto en el navegador ---- */
+async function pdfjsLib(){
+  if(window._pdfjs) return window._pdfjs;
+  const v = '4.10.38';
+  const lib = await import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/build/pdf.min.mjs`);
+  lib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/build/pdf.worker.min.mjs`;
+  return (window._pdfjs = lib);
+}
+function lineasDeItems(items){
+  const filas = [];
+  items.filter(it => it.str && it.str.trim()).forEach(it => {
+    const y = it.transform[5], x = it.transform[4];
+    let f = filas.find(r => Math.abs(r.y - y) < 2.5);
+    if(!f){ f = { y, partes: [] }; filas.push(f); }
+    f.partes.push({ x, s: it.str, w: it.width || 0 });
+  });
+  filas.sort((a,b) => b.y - a.y);
+  return filas.map(f => { f.partes.sort((a,b)=>a.x-b.x); let out='', fin=null;
+    f.partes.forEach(p => { if(fin!==null && p.x - fin > 1.5) out += ' '; out += p.s; fin = p.x + p.w; });
+    return out.replace(/\s+/g,' ').trim(); });
+}
+async function lineasPdf(file){
+  const lib = await pdfjsLib();
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const L = [];
+  for(let i=1;i<=doc.numPages;i++){ const pg = await doc.getPage(i); L.push(...lineasDeItems((await pg.getTextContent()).items)); }
+  return L;
+}
+async function cruzarPdf(f, linea){
+  linea.textContent = 'Leyendo el PDF '+f.name+'…';
+  let lineas;
+  try { trabajando(true, 'Leyendo el PDF…'); lineas = await lineasPdf(f); }
+  catch(e){ linea.className='err'; linea.innerHTML = esc(f.name)+': no pude leer el PDF ('+esc(e.message||e)+'). Ábrelo, selecciona todo el texto (Ctrl+A), cópialo y pégalo en el cuadro de la tarjeta Santander con el botón "Cruzar texto de estado de cuenta".'; return; }
+  finally { trabajando(false); }
+  await mostrarCruce(lineas, f.name, linea);
+}
+async function mostrarCruce(lineas, nombre, linea){
+  const C = await api('apiCruzarEstado', { lineas, persona: $('#iPer').value });
+  S.cruce = { C, lineas };
+  const cnt = k => C.filas.filter(x=>x.estado===k).length;
+  if(linea) linea.innerHTML = `<b>${esc(nombre)}</b> → estado de cuenta de ${cap(C.persona)}: ${cnt('OK')} ya estaban, <b>${cnt('FALTA')} faltan</b>, ${C.sobran.length} sobran. <button class="link" onclick="document.getElementById('cruce').scrollIntoView({behavior:'smooth'})">ver cruce</button>`;
+  const falta = C.filas.filter(x=>x.estado==='FALTA'), tipoEt = {CUOTA:'Cuota', ABONO:'Abono', 'CARGO BANCO':'Cargo banco', COMPRA:'Compra'};
+  $('#cruce').innerHTML = `<div class="panel" style="margin-top:16px">
+    <div class="ptit"><b>Cruce con el estado de cuenta · ${cap(C.persona)}</b><span class="muted small">período ${fCorta(C.desde)}–${fCorta(C.hasta)} · emitido ${fCorta(C.fechaEstado)}</span></div>
+    <div class="pad" style="padding-top:0">
+      <div class="chips" style="margin-bottom:10px">
+        <span class="chip ${C.cuadra?'okc':'malc'}" style="padding-right:12px">${C.cuadra?'✓':'⚠'} Total facturado ${clp(C.totalFacturado)} · leído del PDF ${clp(C.sumaLeida)}</span>
+        <span class="chip" style="padding-right:12px">✓ ${cnt('OK')} ya en la app</span>
+        <span class="chip" style="padding-right:12px">${cnt('FALTA')} faltan</span>
+        <span class="chip" style="padding-right:12px">${C.sobran.length} en la app pero no en el PDF</span>
+        <span class="chip" style="padding-right:12px">${cnt('ANTERIOR')} anteriores al ${fCorta(C.desdeApp)} (no se tocan)</span>
+      </div>
+      ${falta.length?`<b>Faltan en la app</b>
+      <div class="scroll"><table><thead><tr><th style="width:30px"><input type="checkbox" id="cTodos" checked></th><th>Fecha</th><th>Detalle</th><th>Tipo</th><th class="num">Monto</th></tr></thead><tbody>
+      ${falta.map(x=>`<tr><td><input type="checkbox" class="cSel" value="${x.i}" checked></td><td>${fCorta(x.fecha)}</td>
+        <td class="det">${esc(x.detalle)}${x.cuota?`<span class="src">cuota ${esc(x.cuota)} de ${clp(x.montoTotal)} · se cuenta en el mes del estado de cuenta</span>`:''}</td>
+        <td class="small">${tipoEt[x.tipo]||x.tipo}</td><td class="num ${x.monto<0?'neg':''}">${clp(x.monto)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="acc" style="margin-top:10px"><button class="btn primary" id="cImp">Importar seleccionados a Revisar</button></div>`:'<p class="small">✓ No falta nada: todo lo del estado de cuenta ya está en la app.</p>'}
+      ${C.sobran.length?`<b style="display:block;margin-top:14px">En la app pero no en el estado de cuenta</b>
+      <p class="muted small" style="margin:2px 0 6px">Suelen ser duplicados (el mismo gasto pegado dos veces con otro texto) o compras que se facturan el próximo mes.</p>
+      <table><tbody>${C.sobran.map(x=>`<tr><td>${fCorta(x.fecha)}</td><td class="det">${esc(x.item||x.detalle)}<span class="src">${esc(x.detalle)} · ${ETQ[x.estado]||'Pendiente'}</span></td><td class="num ${x.monto<0?'neg':''}">${clp(x.monto)}</td>
+        <td class="facc"><button class="link" style="color:var(--red)" data-q="${esc(x.id)}">Quitar</button></td></tr>`).join('')}</tbody></table>`:''}
+      <details style="margin-top:12px"><summary class="small muted" style="cursor:pointer">Ver el detalle completo del PDF (${C.filas.length} líneas)</summary>
+      <div class="scroll"><table><tbody>${C.filas.map(x=>`<tr class="${x.estado==='OK'?'':'apagado'}"><td class="small">${fCorta(x.fecha)}</td><td class="small">${esc(x.detalle)}${x.cuota?' · '+esc(x.cuota):''}</td><td class="num small">${clp(x.monto)}</td>
+        <td class="small">${x.estado==='OK'?'✓ '+esc(x.app.item||'')+' ('+(ETQ[x.app.estado]||'Pendiente')+')':x.estado==='FALTA'?'Falta':x.estado==='PAGO'?'Pago de la tarjeta':'Anterior'}</td></tr>`).join('')}</tbody></table></div></details>
+    </div></div>`;
+  if($('#cTodos')) $('#cTodos').onchange = e => $$('.cSel').forEach(c => c.checked = e.target.checked);
+  if($('#cImp')) $('#cImp').onclick = async () => {
+    const indices = $$('.cSel').filter(c=>c.checked).map(c=>+c.value); if(!indices.length) return toast('No elegiste nada', true);
+    try { const r = await api('apiImportarEstado', { lineas: S.cruce.lineas, indices, persona: $('#iPer').value });
+      toast(r.nuevos+' importados a Revisar'); refrescarPend(); cargarLotes(); mostrarCruce(S.cruce.lineas, nombre); } catch(e){ fallo(e); }
+  };
+  $$('#cruce button[data-q]').forEach(b => b.onclick = async () => {
+    if(!confirm('¿Quitar este movimiento de la app?')) return;
+    try { await api('apiEliminar', [b.dataset.q]); toast('Quitado'); refrescarPend(); mostrarCruce(S.cruce.lineas, nombre); } catch(e){ fallo(e); }
+  });
+}
+async function subir(files){
+  for(const f of Array.from(files)){
+    const linea = agregarRes('Leyendo '+f.name+'…');
+    if(/\.pdf$/i.test(f.name)){ try { await cruzarPdf(f, linea); } catch(e){ linea.className='err'; linea.textContent = f.name+': '+(e.message||e); } continue; }
+    try {
+      const libro = await RoMaExcel.leerExcel(await f.arrayBuffer());
+      const r = await api('apiImportarArchivo', { nombre:f.name, persona:$('#iPer').value, hojas: libro.hojas.map(h => h.valores) });
+      resumenRes(linea, r);
+    } catch(e){ linea.className='err'; linea.textContent = f.name+': '+(e.message||e); }
+  }
+  refrescarPend(); cargarLotes();
+}
+
+/* ============ HISTORIAL ============ */
+async function vHistorial(){
+  await conCache('hist', 'Cargando…', bg => (bg ? apiFondo : api)('apiResumen', 24), pintarHistorial);
+}
+function pintarHistorial(R){
+  try {
+    const [A,B] = S.ini.personas;
+    const max = Math.max(1,...R.map(r=>(r.total[A]||0)+(r.total[B]||0)));
+    $('#app').innerHTML = `<div class="bar"><h2>Historial</h2><span class="grow"></span>
+      <span class="muted small">Todo queda copiado en la planilla cada hora y respaldado cada domingo en Drive › RoMa Respaldos</span><button class="btn" id="hResp">Descargar respaldo</button></div>
+    <div class="panel hist scroll">${R.length?`<table><thead><tr><th>Mes</th><th class="num">${cap(A)}</th><th class="num">${cap(B)}</th><th class="num">Total</th><th style="width:30%"></th><th>Resultado</th></tr></thead><tbody>
+    ${R.map(r=>{ const t=(r.total[A]||0)+(r.total[B]||0), b=r.balance, ok=b.deuda<=0||b.pendiente<=0;
+      return `<tr style="cursor:pointer" onclick="ir('mes');vMes('${r.mes}')"><td><b>${nomMes(r.mes)}</b></td>
+      <td class="num">${clp(r.total[A])}</td><td class="num">${clp(r.total[B])}</td><td class="num"><b>${clp(t)}</b></td>
+      <td><div class="catbar"><i style="width:${(r.total[A]||0)/max*100}%;background:var(--mario)"></i><i style="width:${(r.total[B]||0)/max*100}%;background:var(--romina)"></i></div></td>
+      <td>${b.deuda?`${cap(b.deudor)} → ${cap(b.acreedor)} ${clp(b.deuda)} ${ok?'<span class="est" style="background:var(--ok-bg);color:var(--ok)">Saldado</span>':'<span class="est" style="background:var(--warn-bg);color:#8a5a00">Pendiente</span>'}`:'A mano'}</td></tr>`}).join('')}
+    </tbody></table>`:'<div class="vacio"><b>Aún no hay meses con gastos compartidos</b></div>'}</div>`;
+    $('#hResp').onclick = async () => { try { const o = await api('apiRespaldarAhora');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type:'application/json'}));
+      a.download = 'RoMa respaldo ' + o.fecha.replace(':','.') + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      toast('Respaldo descargado'); } catch(e){ fallo(e); } };
+  } catch(e){ fallo(e); }
+}
+
+/* ============ REGLAS ============ */
+async function vReglas(){
+  await conCache('reglas', 'Cargando reglas…', bg => (bg ? apiFondo : api)('apiReglas'), R => { S.reglas = R.map(r => Object.assign({}, r)); pintarReglas(''); });
+}
+function pintarReglas(q){
+  const nq = q.toUpperCase();
+  $('#app').innerHTML = `<div class="bar"><h2>Reglas</h2><span class="muted">${S.reglas.length}</span>
+    <input id="rQ" placeholder="Buscar…" value="${esc(q)}" style="width:220px"><span class="grow"></span>
+    <button class="btn" id="rAdd">+ Regla</button><button class="btn primary" id="rSave">Guardar cambios</button></div>
+  <p class="muted small" style="margin-top:-6px">Si el detalle del banco contiene el PATRÓN, se sugiere la decisión (gana el patrón más largo). "EXACTO: PAGO" exige el texto idéntico. DEL OTRO = lo pagó uno pero es 100% del otro. PREGUNTAR sugiere ítem y categoría pero deja la decisión para ustedes.</p>
+  <div class="panel scroll reglas"><table class="ed"><thead><tr><th>Patrón</th><th style="width:160px">Decisión</th><th>Ítem</th><th style="width:150px">Categoría</th><th>Comentario</th><th></th></tr></thead><tbody>
+  ${S.reglas.map((r,i)=>({r,i})).filter(({r})=>!nq||(r.patron+' '+r.item+' '+r.comentario).toUpperCase().includes(nq)).map(({r,i})=>`<tr data-i="${i}">
+    <td><input data-k="patron" value="${esc(r.patron)}"></td>
+    <td><select data-k="decision">${opts(['COMPARTIDO','DEL OTRO','PERSONAL','IGNORAR','PREGUNTAR'], r.decision)}</select></td>
+    <td><input data-k="item" value="${esc(r.item)}"></td>
+    <td><select data-k="categoria">${opts(S.ini.categorias, r.categoria, '—')}</select></td>
+    <td><input data-k="comentario" value="${esc(r.comentario)}" title="${esc(r.origen)}"></td>
+    <td class="x"><button title="Eliminar" data-del="${i}">✕</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('#rQ').oninput = e => { const pos=e.target.selectionStart; pintarReglas(e.target.value); const n=$('#rQ'); n.focus(); n.setSelectionRange(pos,pos); };
+  $('.ed tbody').addEventListener('input', e => { const tr=e.target.closest('tr'); S.reglas[+tr.dataset.i][e.target.dataset.k] = e.target.value; });
+  $('.ed tbody').addEventListener('click', e => { const d=e.target.dataset.del; if(d!==undefined){ S.reglas.splice(+d,1); pintarReglas($('#rQ').value); } });
+  $('#rAdd').onclick = () => { S.reglas.unshift({patron:'',decision:'COMPARTIDO',item:'',categoria:'',origen:'manual',comentario:''}); pintarReglas(''); $('.ed input').focus(); };
+  $('#rSave').onclick = async () => { try { const n = await api('apiGuardarReglas', S.reglas); toast(n+' reglas guardadas'); } catch(e){ fallo(e); } };
+}
+
+/* ============ FIJOS ============ */
+async function vFijos(){
+  await conCache('fijos', 'Cargando…', bg => Promise.all([(bg ? apiFondo : api)('apiFijos'), (bg ? apiFondo : api)('apiPresupuestos')]),
+    ([f, p]) => { S.fijos = f.map(x => Object.assign({}, x)); S.pres = p; pintarFijos(); });
+}
+function pintarFijos(){
+  $('#app').innerHTML = `<div class="bar"><h2>Gastos fijos</h2><span class="grow"></span>
+    <button class="btn" id="fAdd">+ Fijo</button><button class="btn primary" id="fSave">Guardar cambios</button></div>
+  <p class="muted small" style="margin-top:-6px">Aparecen en "Fijos pendientes" de cada mes hasta que exista un gasto con el mismo ítem o cuyo detalle contenga el patrón. Monto negativo = ingreso compartido (p. ej. arriendo).</p>
+  <div class="panel scroll reglas"><table class="ed"><thead><tr><th>Nombre</th><th style="width:120px">Quién paga</th><th style="width:150px">Categoría</th><th style="width:130px" class="num">Monto ref.</th><th>Patrón en el banco</th><th style="width:60px">Activo</th><th></th></tr></thead><tbody>
+  ${S.fijos.map((f,i)=>`<tr data-i="${i}">
+    <td><input data-k="nombre" value="${esc(f.nombre)}"></td>
+    <td><select data-k="persona">${opts(S.ini.personas, f.persona)}</select></td>
+    <td><select data-k="categoria">${opts(S.ini.categorias, f.categoria, '—')}</select></td>
+    <td><input data-k="montoRef" type="number" value="${f.montoRef}" style="text-align:right"></td>
+    <td><input data-k="patron" value="${esc(f.patron)}" placeholder="opcional"></td>
+    <td style="text-align:center"><input type="checkbox" data-k="activo" ${f.activo?'checked':''} style="width:auto"></td>
+    <td class="x"><button data-del="${i}">✕</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="bar" style="margin-top:28px"><h2>Presupuesto mensual</h2><span class="grow"></span><button class="btn primary" id="pSave">Guardar presupuesto</button></div>
+  <p class="muted small" style="margin-top:-6px">Monto mensual esperado por categoría para los gastos compartidos. En la pantalla Mes, la tabla dinámica muestra cuánto se ha usado. Déjalo vacío si no quieres presupuesto para esa categoría.</p>
+  <div class="panel"><table class="pres-ed"><tbody>
+  ${S.ini.categorias.map(c=>{ const p=(S.pres||[]).find(x=>x.categoria===c); return `<tr><td>${esc(c)}</td><td style="width:200px"><input type="number" data-c="${esc(c)}" value="${p?p.monto:''}" placeholder="sin presupuesto" style="width:100%;text-align:right"></td></tr>`; }).join('')}
+  </tbody></table></div>`;
+  $('#pSave').onclick = async () => { const lista = $$('.pres-ed input').map(i=>({categoria:i.dataset.c, monto:Number(i.value)||0})).filter(x=>x.monto>0);
+    try { const n = await api('apiGuardarPresupuestos', lista); toast(n+' categorías con presupuesto'); } catch(e){ fallo(e); } };
+  $('.ed tbody').addEventListener('input', e => { const tr=e.target.closest('tr'); const k=e.target.dataset.k; S.fijos[+tr.dataset.i][k] = k==='activo'?e.target.checked:e.target.value; });
+  $('.ed tbody').addEventListener('click', e => { const d=e.target.dataset.del; if(d!==undefined){ S.fijos.splice(+d,1); pintarFijos(); } });
+  $('#fAdd').onclick = () => { S.fijos.push({nombre:'',persona:S.ini.yo,categoria:'CUENTAS',montoRef:0,patron:'',activo:true}); pintarFijos(); };
+  $('#fSave').onclick = async () => { try { const n = await api('apiGuardarFijos', S.fijos); toast(n+' fijos guardados'); } catch(e){ fallo(e); } };
+}
+
+/* ============ inicio ============ */
+let arrancada = false;
+async function arrancar(){
+  try {
+    await RoMaSync.listo;
+    const C = await api('apiCarga');
+    S.ini = C.ini;
+    $('#yo').textContent = 'Hola, ' + cap(S.ini.yo);
+    setPend(S.ini.pendientes);
+    arrancada = true;
+    ir(S.ini.pendientes ? 'revisar' : 'mes');
+  } catch(e){
+    $('#app').innerHTML = `<div class="panel vacio"><b>No se pudo abrir la app</b>${esc(e.message||e)}<br><br><button class="btn" id="bSalir2">Salir y entrar con otro correo</button></div>`;
+    const b = $('#bSalir2'); if(b) b.onclick = () => RoMaSync.salir().then(() => location.reload());
+  }
+}
+/* Cambios de la otra persona: se redibuja solo si no estás editando algo */
+function hayEdicion(){
+  if($('#velo').classList.contains('on')) return true;
+  if(S.vista === 'revisar' && (S.pend||[]).some(m => m.elegido && m.elegido !== m.sugerencia)) return true;
+  if(S.vista === 'reglas' || S.vista === 'fijos') return true;
+  const a = document.activeElement; return !!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $('#app').contains(a));
+}
+function redibujar(){
+  $('#nuevos').hidden = true;
+  if(!arrancada) return;
+  const y = window.scrollY;
+  refrescarPend();
+  ir(S.vista);
+  requestAnimationFrame(() => window.scrollTo(0, y));
+}
+let tCambio = null;
+RoMaSync.alCambiar = () => {
+  clearTimeout(tCambio);
+  tCambio = setTimeout(() => { if(!arrancada) return; if(hayEdicion()) $('#nuevos').hidden = false; else redibujar(); }, 250);
+};
+$('#nuevos').onclick = redibujar;
+RoMaSync.alEstado = (e, msg) => {
+  const c = $('#conexion');
+  if(e === 'error'){
+    c.hidden = false; c.className = 'err'; c.textContent = 'Error'; c.title = msg || '';
+    if(!arrancada){ $('#app').innerHTML = `<div class="panel vacio"><b>No se pudo abrir la app</b>${esc(msg||'')}<br><br><button class="btn" onclick="RoMaSync.salir().then(()=>location.reload())">Salir y entrar con otro correo</button></div>`; }
+    else if(msg) toast(msg, true);
+    return; }
+  if(e === 'sin-conexion' || (e === 'guardando' && !navigator.onLine)){ c.hidden = false; c.className = 'off'; c.textContent = 'Sin conexión · se guardará al volver'; return; }
+  c.hidden = true;
+};
+addEventListener('online', () => RoMaSync.alEstado(RoMaSync.pendientes ? 'guardando' : 'guardado'));
+addEventListener('offline', () => { const c=$('#conexion'); c.hidden=false; c.className='off'; c.textContent='Sin conexión'; });
+
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  $('#lErr').textContent = ''; $('#lBtn').disabled = true;
+  RoMaSync.entrar($('#lEmail').value.trim(), $('#lPass').value)
+    .catch(err => { $('#lErr').textContent = !navigator.onLine ? 'Sin conexión. Inténtalo con señal.' :
+      /too-many/.test(err.code) ? 'Demasiados intentos. Espera un momento.' : 'Correo o clave incorrectos.'; })
+    .finally(() => { $('#lBtn').disabled = false; });
+});
+$('#salir').onclick = () => { if(confirm('¿Cerrar sesión en este dispositivo?')) RoMaSync.salir().then(() => location.reload()); };
+
+(function(){
+  const CFG = window.ROMA_CONFIG || {};
+  if(!window.firebase || !CFG.firebase){ $('#app').innerHTML = '<div class="panel vacio"><b>No se pudo cargar Firebase</b>Revisa la conexión y vuelve a abrir la app.</div>'; return; }
+  const auth = RoMaSync.iniciar(CFG.firebase);
+  auth.onAuthStateChanged(u => {
+    if(!u){ $('#login').hidden = false; $('#app').innerHTML = ''; setTimeout(() => $('#lEmail').focus(), 50); return; }
+    $('#login').hidden = true; $('#salir').hidden = false;
+    RoMaPlataforma.fijarUsuario(u.email);
+    $('#app').innerHTML = '<div class="cargando">Cargando…</div>';
+    RoMaSync.escuchar();
+    if(!arrancada) arrancar();
+  });
+})();
+if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
