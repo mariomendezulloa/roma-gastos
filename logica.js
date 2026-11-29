@@ -266,7 +266,7 @@ function parsearEstadoSantander(lineas) {
     const f = l.match(/(?:^|\s)(\d{2}\/\d{2}\/\d{2})(?!\d)\s*(.+?)\s+\$\s?(-?[\d.]+)\s*$/);
     if (!f) return;
     let detalle = f[2].trim(), monto = num(f[3]), cuota = '', montoTotal = 0, tipo = 'COMPRA';
-    const c = detalle.match(/^(.*?)\s+(?:N\/CUOTAS|CUOTAS)\b.*?\$\s?([\d.]+).*?\s(\d{2}\/\d{2})$/);
+    const c = detalle.match(/^(.*?)\s+(?:N\/CUOTAS|CUOTAS|CUOTA FIJA)\b.*?\$\s?([\d.]+).*?\s(\d{2}\/\d{2})$/);
     if (c) { detalle = c[1].trim(); montoTotal = num(c[2]); cuota = c[3]; tipo = 'CUOTA'; }
     detalle = detalle.replace(/\s+[A-Z]{2}\s+[\d.]+,\d{2}$/, '');          // monto en moneda extranjera
     if (/^MONTO CANCELADO/i.test(detalle)) tipo = 'PAGO';
