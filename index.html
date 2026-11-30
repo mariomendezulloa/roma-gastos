@@ -416,8 +416,11 @@ function enlazarReparto(pref, idMonto, idPer, idEst){
     const t = $('#'+pref+'Rt').value; $$('#modal .rx').forEach(x => x.hidden = t!=='x');
     const r = leerReparto(pref), monto = Number($(idMonto).value)||0, pag = $(idPer).value, otro = otraPersona(pag);
     const comp = !idEst || $(idEst).value==='COMPARTIDO';
-    $('#'+pref+'Prev').textContent = !comp ? 'No entra en el balance.' : monto ?
-      `${cap(otro)} le debe a ${cap(pag)} ${clp(monto*(100-r)/100)} por este gasto.` : '';
+    const parte = monto*(100-r)/100;
+    // gasto: el otro le debe su parte a quien pagó · ingreso (monto negativo): quien lo recibió le debe su parte al otro
+    $('#'+pref+'Prev').textContent = !comp ? 'No entra en el balance.' : !monto || !parte ? '' : monto > 0 ?
+      `${cap(otro)} le debe a ${cap(pag)} ${clp(parte)} por este gasto.` :
+      `Es un ingreso compartido: ${cap(pag)} le debe a ${cap(otro)} ${clp(-parte)} (su parte de lo que recibió).`;
   };
   ['#'+pref+'Rt','#'+pref+'Rp',idMonto,idPer].concat(idEst?[idEst]:[]).forEach(q => { const el=$(q); el.addEventListener('input',act); el.addEventListener('change',act); });
   act();
@@ -858,7 +861,7 @@ function editar(id){
     <label>Ítem</label><input id="eItem" value="${esc(m.item)}">
     <label>Categoría</label><select id="eCat">${opts(S.ini.categorias, m.categoria, '—')}</select>
     <label>Monto</label><input id="eMonto" type="number" value="${m.monto}">
-    <label>Quién pagó</label><select id="ePer">${opts(S.ini.personas, m.persona)}</select>
+    <label>Quién pagó (o recibió, si es ingreso)</label><select id="ePer">${opts(S.ini.personas, m.persona)}</select>
     <label>Cuenta en el mes</label><input id="eMes" type="month" value="${m.mes}">
     <label>Estado</label><select id="eEst">${['COMPARTIDO','PERSONAL','IGNORAR','PENDIENTE'].map(e=>`<option value="${e}" ${e===m.estado?'selected':''}>${e==='PENDIENTE'?'Volver a revisar':ETQ[e]}</option>`).join('')}</select>
     ${ctrlReparto('e', m.reparto)}
