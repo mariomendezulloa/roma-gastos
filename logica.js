@@ -868,13 +868,15 @@ function vincularFijos_(fijos, movs) {
     const f = m.fijo && m.fijo !== '-' ? fijos.find(x => norm(x.nombre) === norm(m.fijo)) : null;
     if (f) { f.movs.push(m.id); usado.add(m.id); }
   });
-  // luego los automáticos, solo para fijos que no tienen vínculo manual
+  // luego los automáticos: por patrón siempre (así se suman los pagos en partes, ej. Anita semana a semana);
+  // por nombre del ítem, solo si el fijo no tiene vínculo manual
   fijos.forEach(f => {
-    if (f.movs.length) return;
+    const conManual = f.movs.length > 0;
     vivos.forEach(m => {
       if (usado.has(m.id) || m.fijo) return;
-      const calza = norm(m.item) === norm(f.nombre) || (f.patron && norm(m.detalle).indexOf(norm(f.patron)) >= 0);
-      if (calza) { f.movs.push(m.id); usado.add(m.id); }
+      const porPatron = f.patron && norm(m.detalle).indexOf(norm(f.patron)) >= 0;
+      const porNombre = !conManual && norm(m.item) === norm(f.nombre);
+      if (porPatron || porNombre) { f.movs.push(m.id); usado.add(m.id); }
     });
   });
   const porId = {}; movs.forEach(m => porId[m.id] = m);
