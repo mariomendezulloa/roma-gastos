@@ -589,11 +589,18 @@ function sumarMes_(mes, d) {
 
 function ahora_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
 function mesDe_(fechaIso) { return String(fechaIso).slice(0, 7); }
+/** Monto original del banco: va dentro del ID de los movimientos importados (persona|fuente|fecha|monto|detalle|n). */
+function montoBanco_(id, defecto) {
+  const p = String(id || '').split('|');
+  if (p.length >= 6 && /^-?\d+$/.test(p[3])) return Number(p[3]);
+  return Number(defecto) || 0;
+}
+
 function limpiarMov_(m) {
   return { id: m.ID, fecha: String(m.FECHA), mes: String(m.MES), persona: m.PERSONA, fuente: m.FUENTE,
     tipo: m.TIPO_PAGO, detalle: m.DETALLE, monto: Number(m.MONTO) || 0, estado: m.ESTADO, item: m.ITEM,
     categoria: m.CATEGORIA, nota: m.NOTA, sugerencia: m.SUGERENCIA, origen: m.ORIGEN,
-    decididoPor: m.DECIDIDO_POR, reparto: reparto_(m.REPARTO), fijo: String(m.FIJO || '') };
+    decididoPor: m.DECIDIDO_POR, reparto: reparto_(m.REPARTO), fijo: String(m.FIJO || ''), montoBanco: montoBanco_(m.ID, m.MONTO) };
 }
 
 /** % del monto que le corresponde a quien pagó (vacío = 50). */
@@ -662,7 +669,13 @@ function apiDecidir(cambios) {
       else if (c.estado !== 'COMPARTIDO') f.REPARTO = '';
       if (c.item !== undefined) f.ITEM = c.item;
       if (c.categoria !== undefined) f.CATEGORIA = c.categoria;
-      if (c.monto !== undefined && c.monto !== '' && !isNaN(Number(c.monto))) f.MONTO = Number(c.monto);
+      if (c.monto !== undefined && c.monto !== '' && !isNaN(Number(c.monto)) && Number(c.monto) !== Number(f.MONTO)) {
+        const banco = montoBanco_(f.ID, f.MONTO);
+        f.MONTO = Number(c.monto);
+        // se deja anotado el monto real del banco (para revisar y para el cruce con el estado de cuenta)
+        if (c.nota === undefined && Number(c.monto) !== banco && String(f.NOTA || '').indexOf('Monto del banco') < 0)
+          f.NOTA = ('Monto del banco: $' + fmtCLP(banco) + '. ' + (f.NOTA || '')).trim();
+      }
       if (c.mes && /^\d{4}-\d{2}$/.test(c.mes)) f.MES = c.mes;
       if (c.persona && PERSONAS.indexOf(c.persona) >= 0) f.PERSONA = c.persona;
       if (c.nota !== undefined) f.NOTA = c.nota;
@@ -1059,9 +1072,10 @@ function apiCruzarEstado(datos) {
     // fecha que tendría en la app: las cuotas se cuentan en el mes del estado de cuenta
     const fechaApp = p.tipo === 'CUOTA' ? est.fechaEstado : p.fecha;
     f.fechaApp = fechaApp;
-    const cand = app.filter(m => !usados.has(m.id) && Math.abs(m.monto) === Math.abs(p.monto) &&
-        (Math.sign(m.monto) === Math.sign(p.monto) || p.tipo === 'ABONO') && dias(m.fecha, fechaApp) <= (p.tipo === 'CUOTA' ? 31 : 4))
-      .sort((a, b) => (Math.sign(b.monto) === Math.sign(p.monto)) - (Math.sign(a.monto) === Math.sign(p.monto)) ||
+    // se compara con el monto del banco (aunque en la app lo hayan cambiado)
+    const cand = app.filter(m => !usados.has(m.id) && Math.abs(m.montoBanco) === Math.abs(p.monto) &&
+        (Math.sign(m.montoBanco) === Math.sign(p.monto) || p.tipo === 'ABONO') && dias(m.fecha, fechaApp) <= (p.tipo === 'CUOTA' ? 31 : 4))
+      .sort((a, b) => (Math.sign(b.montoBanco) === Math.sign(p.monto)) - (Math.sign(a.montoBanco) === Math.sign(p.monto)) ||
         dias(a.fecha, fechaApp) - dias(b.fecha, fechaApp) || (norm(a.detalle) === norm(p.detalle) ? -1 : 1));
     if (cand.length) { usados.add(cand[0].id); f.estado = 'OK';
       f.app = { id: cand[0].id, item: cand[0].item, estado: cand[0].estado, detalle: cand[0].detalle, monto: cand[0].monto }; }

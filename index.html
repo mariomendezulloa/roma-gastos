@@ -53,6 +53,11 @@
   td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   tr:last-child td{border-bottom:0}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .monto-ed{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;border-bottom:1px dashed #b8bfcc}
+  .monto-ed:hover{color:var(--brand)} .monto-ed.cambiado{font-weight:700;color:#8a5a00;border-bottom-color:#8a5a00}
+  .c-monto .src{display:block;font-size:11px;font-weight:400;color:var(--muted);text-decoration:line-through}
+  @media (max-width:700px){ .c-monto .src{display:inline;margin-left:6px} }
+  .monto-in{width:96px;text-align:right;font:inherit;padding:4px 6px;border:1px solid var(--brand);border-radius:6px}
   .neg{color:var(--red)}
   .who{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;letter-spacing:.3px}
   .who.MARIO{background:var(--mario)} .who.ROMINA{background:var(--romina)}
@@ -558,7 +563,7 @@ function pintarRevisar(){
     <thead><tr><th>Fecha</th><th>Quién</th><th>Detalle del banco</th><th class="num">Monto</th><th>Ítem</th><th>Categoría</th><th>Decisión</th><th></th></tr></thead>
     <tbody>${L.map((m,i)=>(i===0||grupoDe(L[i-1])!==grupoDe(m) ? `<tr class="grupo"><td colspan="8">${GRUPOS[grupoDe(m)]} · ${L.filter(x=>grupoDe(x)===grupoDe(m)).length}</td></tr>` : '') + filaRev(m,i)).join('')}</tbody>
   </table></div>
-  <p class="muted small">Amarillo = falta decidir. La decisión con borde punteado es una sugerencia de las reglas: se guarda igual si no la cambian. Marcar "Recordar" crea (o actualiza) una regla con ese patrón. <b>De Romina / De Mario</b> = lo pagó uno pero era todo del otro: se cobra completo. Para otro porcentaje usen Editar en la pantalla Mes.</p>`;
+  <p class="muted small">Amarillo = falta decidir. La decisión con borde punteado es una sugerencia de las reglas: se guarda igual si no la cambian. Marcar "Recordar" crea (o actualiza) una regla con ese patrón. <b>De Romina / De Mario</b> = lo pagó uno pero era todo del otro: se cobra completo. Para otro porcentaje usen Editar en la pantalla Mes. Para cambiar el <b>monto</b> (por ejemplo, si alguien les pagó su parte), toquen el monto: el del banco queda anotado.</p>`;
   $('#fPer').onchange = e => { S.filtro = e.target.value; S.foco=0; pintarRevisar(); };
   $('#bGuardar').onclick = guardarRevisar;
   const tb = $('.rev-tabla tbody');
@@ -568,6 +573,7 @@ function pintarRevisar(){
     const b = e.target.closest('.seg button');
     if(b) elegir(i, b.dataset.e);
     if(e.target.closest('.quitar')) quitar(filtrados()[i]);
+    if(e.target.closest('.monto-ed')) editarMonto(tr, filtrados()[i], i);
   });
   tb.addEventListener('input', e => {
     const tr = e.target.closest('tr'); const m = filtrados()[+tr.dataset.i];
@@ -584,13 +590,31 @@ function filaRev(m,i){
     <td>${fCorta(m.fecha)}</td>
     <td><span class="who ${m.persona}">${cap(m.persona)}</span></td>
     <td class="c-det det">${esc(m.detalle)}<span class="src">${esc(m.fuente)} · ${esc(m.tipo||'')}</span>${m.nota?`<span class="nota">${esc(m.nota)}</span>`:''}</td>
-    <td class="num ${m.monto<0?'neg':''}">${clp(m.monto)}</td>
+    <td class="num c-monto ${(m.montoNuevo??m.monto)<0?'neg':''}"><button class="monto-ed ${m.montoNuevo!==undefined?'cambiado':''}" title="Cambiar el monto (por ejemplo, si otra persona te pagó su parte)">${clp(m.montoNuevo??m.monto)}</button>${m.montoNuevo!==undefined?`<span class="src">banco ${clp(m.monto)}</span>`:''}</td>
     <td class="c-item"><input class="item" value="${esc(m.item)}">
       <label class="recl" title="Crear o actualizar una regla para este comercio"><input type="checkbox" class="rec" ${m.recordar?'checked':''}>Recordar<input class="pat" title="Patrón de la regla" value="${esc(m.patron)}" style="${m.recordar?'':'display:none'}"></label></td>
     <td><select class="cat">${opts(S.ini.categorias, m.categoria, '—')}</select></td>
     <td><div class="seg">${seg}</div></td>
     <td class="c-x"><button class="quitar" title="Quitar este movimiento (se puede volver a importar)" style="border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px">✕</button></td>
   </tr>`;
+}
+/** Cambiar el monto directo en Revisar: el del banco queda anotado en la nota al guardar. */
+function editarMonto(tr, m, i){
+  const td = $('.c-monto', tr);
+  td.innerHTML = `<input class="monto-in" inputmode="numeric" value="${m.montoNuevo??m.monto}" aria-label="Monto">`;
+  const inp = $('input', td); inp.focus(); inp.select();
+  let listo = false;
+  const fin = ok => {
+    if(listo) return; listo = true;
+    if(ok){
+      const t = inp.value.replace(/[^\d-]/g, '');
+      const n = t === '' || t === '-' ? NaN : Number(t);
+      if(!isNaN(n)){ if(n === m.monto) delete m.montoNuevo; else m.montoNuevo = n; }
+    }
+    $(`tr[data-i="${i}"]`).outerHTML = filaRev(m, i); marcarFoco();
+  };
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); fin(true); } else if(e.key==='Escape'){ e.preventDefault(); fin(false); } });
+  inp.addEventListener('blur', () => fin(true));
 }
 function elegir(i, e){
   const m = filtrados()[i]; if(!m) return;
@@ -616,8 +640,8 @@ async function quitar(m){
   catch(e){ fallo(e); }
 }
 async function guardarRevisar(){
-  const cambios = S.pend.filter(m=>m.elegido).map(m => ({ id:m.id, estado:m.elegido, item:m.item, categoria:m.categoria,
-    recordar: m.recordar, patron: m.patron }));
+  const cambios = S.pend.filter(m=>m.elegido).map(m => Object.assign({ id:m.id, estado:m.elegido, item:m.item, categoria:m.categoria,
+    recordar: m.recordar, patron: m.patron }, m.montoNuevo !== undefined ? { monto: m.montoNuevo } : {}));
   const b=$('#bGuardar'); b.disabled=true; b.textContent='Guardando…';
   try {
     const r = await guardar('apiDecidir', [cambios], {pend:true, mes:S.mes});
