@@ -65,18 +65,26 @@
   .det .src{display:block;font-size:11px;color:var(--muted);font-weight:400}
   .nota{display:block;font-size:12px;color:#8a5a00}
   /* Revisar */
-  tr.row-rev.focus{box-shadow:inset 3px 0 0 var(--brand-2);background:#f3f6fc}
-  tr.row-rev.falta td:first-child{box-shadow:inset 4px 0 0 #f2b84b}
+  /* Revisar: amarillo = falta decidir; con color = ya decidido (el color de la decisión) */
+  tr.row-rev.focus{outline:2px solid var(--brand-2);outline-offset:-2px}
+  tr.row-rev.falta td:first-child{box-shadow:inset 5px 0 0 #f2b84b}
   tr.row-rev.falta{background:var(--warn-bg)}
-  tr.row-rev.focus.falta{background:#fbefc2}
+  tr.row-rev.d-COMPARTIDO td:first-child{box-shadow:inset 5px 0 0 var(--ok)}
+  tr.row-rev.d-OTRO td:first-child{box-shadow:inset 5px 0 0 var(--brand-2)}
+  tr.row-rev.d-PERSONAL td:first-child{box-shadow:inset 5px 0 0 #a77b23}
+  tr.row-rev.d-IGNORAR td:first-child{box-shadow:inset 5px 0 0 #9aa0a8}
+  tr.row-rev[class*="d-"]{background:#fff}   /* decidido = fondo blanco: el amarillo queda solo para lo que falta */
+  .tag-falta{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#ffe7a3;border-radius:10px;padding:1px 8px;margin-left:6px}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .seg button{border:0;background:#fff;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
   .seg button:last-child{border-right:0}
   .seg button:hover{background:#f4f2ee}
-  .seg button.on.COMPARTIDO{background:var(--ok-bg);color:var(--ok)}
-  .seg button.on.PERSONAL{background:var(--per-bg);color:var(--per)}
-  .seg button.on.IGNORAR{background:var(--ign-bg);color:var(--ign)}
-  .seg button.sug{outline:2px dashed currentColor;outline-offset:-4px}
+  .seg button.on{color:#fff}
+  .seg button.on::before{content:"✓ "}
+  .seg button.on.COMPARTIDO{background:var(--ok)}
+  .seg button.on.PERSONAL{background:#a77b23}
+  .seg button.on.IGNORAR{background:#6b7280}
+  .seg button.sug{outline:2px dashed rgba(255,255,255,.85);outline-offset:-5px}
   td input.item{width:100%;min-width:120px}
   .scroll th{position:static}
   .rev-tabla td.c-x{width:34px;padding-left:0;padding-right:8px;text-align:right}
@@ -145,7 +153,7 @@
   .cargando{padding:40px;text-align:center;color:var(--muted)}
   .vacio{padding:48px 20px;text-align:center;color:var(--muted)}
   .vacio b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
-  .seg button.on.OTRO{background:#e8eefb;color:var(--brand-2)}
+  .seg button.on.OTRO{background:var(--brand-2);color:#fff}
   .rep{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#e8eefb;color:var(--brand-2);margin-left:6px;white-space:nowrap}
   .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .prev{grid-column:1/-1;font-size:12px;color:var(--brand-2);background:#f3f6fc;border-radius:7px;padding:6px 10px}
@@ -229,8 +237,10 @@
     .solo-movil{display:inline!important}
     .rev-tabla td:nth-child(7){grid-area:seg}
     .rev-tabla td:nth-child(8){grid-area:quitar;justify-self:end;width:auto;padding:0}
-    tr.row-rev.falta td:first-child{box-shadow:none}
-    tr.row-rev.falta{box-shadow:inset 4px 0 0 #f2b84b}
+    tr.row-rev td:first-child{box-shadow:none!important}
+    tr.row-rev.falta{box-shadow:inset 5px 0 0 #f2b84b}
+    tr.row-rev.d-COMPARTIDO{box-shadow:inset 5px 0 0 var(--ok)} tr.row-rev.d-OTRO{box-shadow:inset 5px 0 0 var(--brand-2)}
+    tr.row-rev.d-PERSONAL{box-shadow:inset 5px 0 0 #a77b23} tr.row-rev.d-IGNORAR{box-shadow:inset 5px 0 0 #9aa0a8}
     td input.item{min-width:0} td select.cat{width:100%}
     .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
     .seg button{padding:10px 2px;font-size:12.5px}
@@ -563,7 +573,7 @@ function pintarRevisar(){
     <thead><tr><th>Fecha</th><th>Quién</th><th>Detalle del banco</th><th class="num">Monto</th><th>Ítem</th><th>Categoría</th><th>Decisión</th><th></th></tr></thead>
     <tbody>${L.map((m,i)=>(i===0||grupoDe(L[i-1])!==grupoDe(m) ? `<tr class="grupo"><td colspan="8">${GRUPOS[grupoDe(m)]} · ${L.filter(x=>grupoDe(x)===grupoDe(m)).length}</td></tr>` : '') + filaRev(m,i)).join('')}</tbody>
   </table></div>
-  <p class="muted small">Amarillo = falta decidir. La decisión con borde punteado es una sugerencia de las reglas: se guarda igual si no la cambian. Marcar "Recordar" crea (o actualiza) una regla con ese patrón. <b>De Romina / De Mario</b> = lo pagó uno pero era todo del otro: se cobra completo. Para otro porcentaje usen Editar en la pantalla Mes. Para cambiar el <b>monto</b> (por ejemplo, si alguien les pagó su parte), toquen el monto: el del banco queda anotado.</p>`;
+  <p class="muted small"><b>Amarillo</b> = falta decidir. <b>Con color y ✓</b> = ya decidido (verde compartido, café personal, gris ignorar, azul del otro). El botón con borde punteado es una sugerencia de las reglas: cuenta como decidido y se guarda igual si no la cambian. Marcar "Recordar" crea (o actualiza) una regla con ese patrón. <b>De Romina / De Mario</b> = lo pagó uno pero era todo del otro: se cobra completo. Para otro porcentaje usen Editar en la pantalla Mes. Para cambiar el <b>monto</b> (por ejemplo, si alguien les pagó su parte), toquen el monto: el del banco queda anotado.</p>`;
   $('#fPer').onchange = e => { S.filtro = e.target.value; S.foco=0; pintarRevisar(); };
   $('#bGuardar').onclick = guardarRevisar;
   const tb = $('.rev-tabla tbody');
@@ -586,8 +596,8 @@ function pintarRevisar(){
 }
 function filaRev(m,i){
   const seg = ESTADOS_UI.map(e => `<button data-e="${e}" class="${CLASE(e)} ${m.elegido===e?'on':''} ${m.elegido===e&&m.elegido===m.sugerencia&&!m.tocado?'sug':''}" title="${e==='DEL OTRO'?'Lo pagó '+cap(m.persona)+', pero es 100% de '+cap(otraPersona(m.persona)):''}">${e==='DEL OTRO'?'De '+cap(otraPersona(m.persona)):ETQ[e]}</button>`).join('');
-  return `<tr class="row-rev ${m.elegido?'':'falta'}" data-i="${i}">
-    <td>${fCorta(m.fecha)}</td>
+  return `<tr class="row-rev ${m.elegido?'d-'+CLASE(m.elegido):'falta'}" data-i="${i}">
+    <td>${fCorta(m.fecha)}${m.elegido?'':'<span class="tag-falta solo-movil">Falta decidir</span>'}</td>
     <td><span class="who ${m.persona}">${cap(m.persona)}</span></td>
     <td class="c-det det">${esc(m.detalle)}<span class="src">${esc(m.fuente)} · ${esc(m.tipo||'')}</span>${m.nota?`<span class="nota">${esc(m.nota)}</span>`:''}</td>
     <td class="num c-monto ${(m.montoNuevo??m.monto)<0?'neg':''}"><button class="monto-ed ${m.montoNuevo!==undefined?'cambiado':''}" title="Cambiar el monto (por ejemplo, si otra persona te pagó su parte)">${clp(m.montoNuevo??m.monto)}</button>${m.montoNuevo!==undefined?`<span class="src">banco ${clp(m.monto)}</span>`:''}</td>
