@@ -911,6 +911,7 @@ function editar(id){
     <label>Categoría</label><select id="eCat">${opts(S.ini.categorias, m.categoria, '—')}</select>
     <label>Monto</label><input id="eMonto" type="number" value="${m.monto}">
     <label>Quién pagó (o recibió, si es ingreso)</label><select id="ePer">${opts(S.ini.personas, m.persona)}</select>
+    <label>Fecha</label><input id="eFecha" type="date" value="${String(m.fecha).slice(0,10)}">
     <label>Cuenta en el mes</label><input id="eMes" type="month" value="${m.mes}">
     <label>Estado</label><select id="eEst">${['COMPARTIDO','PERSONAL','IGNORAR','PENDIENTE'].map(e=>`<option value="${e}" ${e===m.estado?'selected':''}>${e==='PENDIENTE'?'Volver a revisar':ETQ[e]}</option>`).join('')}</select>
     ${ctrlReparto('e', m.reparto)}
@@ -929,9 +930,11 @@ function editar(id){
     try { const r = await guardar('apiDividirCuotas', [id, n], vistaMes()); cerrar(); toast(`Dividido en ${r.cuotas} cuotas de ${clp(r.valor)}`); vMes(); } catch(e){ fallo(e); }
   };
   enlazarReparto('e', '#eMonto', '#ePer', '#eEst');
+  // al cambiar la fecha, el mes la sigue (se puede ajustar después a mano)
+  $('#eFecha').onchange = () => { const v = $('#eFecha').value; if(/^\d{4}-\d{2}/.test(v)) $('#eMes').value = v.slice(0,7); };
   $('#eOk').onclick = async () => {
     try { await guardar('apiDecidir', [[{ id, estado:$('#eEst').value, item:$('#eItem').value, categoria:$('#eCat').value,
-      monto:$('#eMonto').value, persona:$('#ePer').value, mes:$('#eMes').value, nota:$('#eNota').value, reparto:leerReparto('e'), fijo:$('#eFijo').value }]], vistaMes());
+      monto:$('#eMonto').value, persona:$('#ePer').value, fecha:$('#eFecha').value, mes:$('#eMes').value, nota:$('#eNota').value, reparto:leerReparto('e'), fijo:$('#eFijo').value }]], vistaMes());
       cerrar(); toast('Guardado'); vMes(); } catch(e){ fallo(e); }
   };
   $('#eDel').onclick = async () => { if(!confirm(m.origen==='CARTOLA' ? '¿Eliminar este movimiento del banco? Podrás volver a importarlo subiendo la cartola.' : '¿Eliminar este gasto?')) return;

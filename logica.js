@@ -627,6 +627,11 @@ function sumarMes_(mes, d) {
 function ahora_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
 function mesDe_(fechaIso) { return String(fechaIso).slice(0, 7); }
 /** Monto original del banco: va dentro del ID de los movimientos importados (persona|fuente|fecha|monto|detalle|n). */
+// fecha original del banco (va en el ID; no cambia aunque se edite la fecha del movimiento)
+function fechaBanco_(id, defecto) {
+  const p = String(id || '').split('|');
+  return p.length >= 6 && /^\d{4}-\d{2}-\d{2}$/.test(p[2]) ? p[2] : defecto;
+}
 function montoBanco_(id, defecto) {
   const p = String(id || '').split('|');
   if (p.length >= 6 && /^-?\d+$/.test(p[3])) return Number(p[3]);
@@ -713,6 +718,7 @@ function apiDecidir(cambios) {
         if (c.nota === undefined && Number(c.monto) !== banco && String(f.NOTA || '').indexOf('Monto del banco') < 0)
           f.NOTA = ('Monto del banco: $' + fmtCLP(banco) + '. ' + (f.NOTA || '')).trim();
       }
+      if (c.fecha && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha)) f.FECHA = c.fecha;
       if (c.mes && /^\d{4}-\d{2}$/.test(c.mes)) f.MES = c.mes;
       if (c.persona && PERSONAS.indexOf(c.persona) >= 0) f.PERSONA = c.persona;
       if (c.nota !== undefined) f.NOTA = c.nota;
@@ -803,7 +809,7 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
         const conAst = String(m.detalle).indexOf('*') >= 0;
         const k = t.filas.findIndex((f, j) => !usadosProceso.has(j) && f.PERSONA === persona && f.FUENTE === fuente &&
           (String(f.DETALLE).indexOf('*') >= 0) !== conAst && montoBanco_(f.ID, f.MONTO) === m.monto &&
-          soloLetras(f.DETALLE) === soloLetras(m.detalle) && diasEntre(f.FECHA, m.fecha) <= 4);
+          soloLetras(f.DETALLE) === soloLetras(m.detalle) && diasEntre(fechaBanco_(f.ID, f.FECHA), m.fecha) <= 4);
         if (k >= 0) { usadosProceso.add(k); enProceso++; return; }
       }
       ya.add(m.id);
