@@ -798,9 +798,11 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
       }
       // Compra "en proceso" que ahora llega confirmada: BancoEstado la muestra primero como "KSCompra ..." y,
       // cuando la confirma, como "KS*COMPRA ..." con otra fecha (1 a 3 días). Es la misma compra: no se vuelve a importar.
-      if (String(m.detalle).indexOf('*') >= 0) {
+      // (Falabella hace lo contrario: en proceso termina en "*" y confirmada sin "*"). Basta que solo una de las dos tenga "*".
+      {
+        const conAst = String(m.detalle).indexOf('*') >= 0;
         const k = t.filas.findIndex((f, j) => !usadosProceso.has(j) && f.PERSONA === persona && f.FUENTE === fuente &&
-          String(f.DETALLE).indexOf('*') < 0 && montoBanco_(f.ID, f.MONTO) === m.monto &&
+          (String(f.DETALLE).indexOf('*') >= 0) !== conAst && montoBanco_(f.ID, f.MONTO) === m.monto &&
           soloLetras(f.DETALLE) === soloLetras(m.detalle) && diasEntre(f.FECHA, m.fecha) <= 4);
         if (k >= 0) { usadosProceso.add(k); enProceso++; return; }
       }
