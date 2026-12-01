@@ -1014,7 +1014,7 @@ async function cargarLotes(){
 function agregarRes(txt){ const d=document.createElement('div'); d.textContent=txt; $('#res').prepend(d); return d; }
 function resumenRes(el, r){
   el.innerHTML = `<b>${esc(r.archivo)}</b> → ${esc(r.fuente)} de ${cap(r.persona)}: <b>${r.nuevos} nuevos</b>` +
-    (r.duplicados?` · ${r.duplicados} ya estaban`:'') + (r.corregidos?` · <b>${r.corregidos} devolución${r.corregidos>1?'es':''} corregida${r.corregidos>1?'s':''}</b> (estaba${r.corregidos>1?'n':''} como gasto)`:'') + (r.antiguos?` · ${r.antiguos} anteriores a la fecha de inicio`:'') +
+    (r.duplicados?` · ${r.duplicados} ya estaban`:'') + (r.enProceso?` · ${r.enProceso} ya estaba${r.enProceso>1?'n':''} como compra en proceso`:'') + (r.corregidos?` · <b>${r.corregidos} devolución${r.corregidos>1?'es':''} corregida${r.corregidos>1?'s':''}</b> (estaba${r.corregidos>1?'n':''} como gasto)`:'') + (r.antiguos?` · ${r.antiguos} anteriores a la fecha de inicio`:'') +
     (r.posibles?` · <b style="color:#8a5a00">${r.posibles} posibles duplicados</b> (revisa la nota)`:'') +
     (r.nuevos?` · <button class="link" onclick="ir('revisar')">revisar</button>`:'');
 }

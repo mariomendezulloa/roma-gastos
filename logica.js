@@ -776,7 +776,9 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
     const cerrados = cierres_();
     const nuevos = [];
     const lote = Utilities.getUuid().slice(0, 8) + '|' + origenNombre;
-    let duplicados = 0, antiguos = 0, posibles = 0, corregidos = 0;
+    let duplicados = 0, antiguos = 0, posibles = 0, corregidos = 0, enProceso = 0;
+    const soloLetras = s => norm(s).replace(/[^A-Z0-9]/g, ''), usadosProceso = new Set();
+    const diasEntre = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
     const porId = {}; t.filas.forEach((f, i) => porId[String(f.ID)] = i);
     const cambiadas = [];
     asignarIds(movimientos, persona, fuente).forEach(m => {
@@ -793,6 +795,14 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
           f.NOTA = ('Corregido: es una devolución (antes figuraba como gasto). ' + (f.NOTA || '')).trim();
           ya.add(m.id); cambiadas.push(i); corregidos++; return;
         }
+      }
+      // Compra "en proceso" que ahora llega confirmada: BancoEstado la muestra primero como "KSCompra ..." y,
+      // cuando la confirma, como "KS*COMPRA ..." con otra fecha (1 a 3 días). Es la misma compra: no se vuelve a importar.
+      if (String(m.detalle).indexOf('*') >= 0) {
+        const k = t.filas.findIndex((f, j) => !usadosProceso.has(j) && f.PERSONA === persona && f.FUENTE === fuente &&
+          String(f.DETALLE).indexOf('*') < 0 && montoBanco_(f.ID, f.MONTO) === m.monto &&
+          soloLetras(f.DETALLE) === soloLetras(m.detalle) && diasEntre(f.FECHA, m.fecha) <= 4);
+        if (k >= 0) { usadosProceso.add(k); enProceso++; return; }
       }
       ya.add(m.id);
       const r = clasificar(m.detalle, reglas);
@@ -815,7 +825,7 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
     if (cambiadas.length) guardarFilas_(t, cambiadas);
     agregar_(t, nuevos);
     return { archivo: origenNombre, fuente: fuente, persona: persona, nuevos: nuevos.length,
-      duplicados: duplicados, antiguos: antiguos, posibles: posibles, corregidos: corregidos };
+      duplicados: duplicados, antiguos: antiguos, posibles: posibles, corregidos: corregidos, enProceso: enProceso };
   });
 }
 
