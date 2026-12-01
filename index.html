@@ -970,7 +970,7 @@ function vImportar(){
       <li>Santander cuenta corriente · BancoEstado CuentaRUT y tarjeta · Falabella cuenta corriente y tarjeta (descargas originales, sin editar).</li>
       <li>Se reconoce el banco por las columnas, no por el nombre del archivo. En Santander y BancoEstado la persona se detecta sola; en Falabella se usa la que elijas arriba.</li>
       <li>Puedes subir períodos que se traslapan: lo ya importado no se duplica. Se omiten movimientos anteriores al ${esc(S.ini.fechaInicio)}.</li>
-      <li><b>Estado de cuenta en PDF (tarjeta Santander):</b> no importa nada solo; lo cruza con lo que ya está en la app y te muestra qué falta (por ejemplo, las cuotas) y qué sobra (duplicados).</li>
+      <li><b>Estado de cuenta en PDF (tarjeta Santander o BancoEstado):</b> no importa nada solo; lo cruza con lo que ya está en la app y te muestra qué falta (por ejemplo, las cuotas) y qué sobra (duplicados).</li>
     </ul>
   </div>`;
   cargarLotes();
@@ -1061,7 +1061,7 @@ async function mostrarCruce(lineas, nombre, linea){
   if(linea) linea.innerHTML = `<b>${esc(nombre)}</b> → estado de cuenta de ${cap(C.persona)}: ${cnt('OK')} ya estaban, <b>${cnt('FALTA')} faltan</b>, ${C.sobran.length} sobran. <button class="link" onclick="document.getElementById('cruce').scrollIntoView({behavior:'smooth'})">ver cruce</button>`;
   const falta = C.filas.filter(x=>x.estado==='FALTA'), tipoEt = {CUOTA:'Cuota', ABONO:'Abono', 'CARGO BANCO':'Cargo banco', COMPRA:'Compra'};
   $('#cruce').innerHTML = `<div class="panel" style="margin-top:16px">
-    <div class="ptit"><b>Cruce con el estado de cuenta · ${cap(C.persona)}</b><span class="muted small">período ${fCorta(C.desde)}–${fCorta(C.hasta)} · emitido ${fCorta(C.fechaEstado)}</span></div>
+    <div class="ptit"><b>Cruce con el estado de cuenta ${esc(C.banco||'')} · ${cap(C.persona)}</b><span class="muted small">período ${fCorta(C.desde)}–${fCorta(C.hasta)} · emitido ${fCorta(C.fechaEstado)}</span></div>
     <div class="pad" style="padding-top:0">
       <div class="chips" style="margin-bottom:10px">
         <span class="chip ${C.cuadra?'okc':'malc'}" style="padding-right:12px">${C.cuadra?'✓':'⚠'} Total facturado ${clp(C.totalFacturado)} · leído del PDF ${clp(C.sumaLeida)}</span>

@@ -244,10 +244,19 @@ function tituloComercio(detalle) {
  *   tipo: 'COMPRA' | 'CUOTA' | 'ABONO' | 'CARGO BANCO' | 'PAGO'
  *   monto > 0 cargo, < 0 abono. En las cuotas, monto = valor de la cuota del mes.
  */
-function parsearEstadoSantander(lineas) {
+function parsearEstadoSantander(lineas) { return parsearEstadoCuenta(lineas); }
+
+/**
+ * Estado de cuenta de tarjeta de crédito en PDF (Santander o BancoEstado).
+ * Devuelve { banco, fuente, titular, fechaEstado, desde, hasta, totalFacturado, movimientos[] } o null.
+ */
+function parsearEstadoCuenta(lineas) {
   const L = lineas.map(l => String(l || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
   const txt = L.join('\n');
   if (!/ESTADO DE CUENTA/i.test(txt) || !/TARJETA DE CR[EÉ]DITO/i.test(txt)) return null;
+  // BancoEstado: filas "LUGAR dd/mm/aaaa CÓDIGO(10) DESCRIPCIÓN $monto $total n/m $cuota"
+  const FILA_BE = /(?:^|\s)(\d{2}\/\d{2}\/\d{4}) (\d{10}) (.+?) (-?\$ ?[\d.]+) (-?\$ ?[\d.]+) (\d+)\/(\d+) (-?\$ ?[\d.]+)$/;
+  if (!/SANTANDER/i.test(txt) && L.some(l => FILA_BE.test(l))) return parsearEstadoBancoEstado_(L, txt, FILA_BE);
   const iso = d => { const m = d.match(/(\d{2})\/(\d{2})\/(\d{2,4})/); if (!m) return null;
     const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[2] + '-' + m[1]; };
   const num = s => { const n = parseMonto(String(s).replace(/\s/g, '')); return n === null ? 0 : n; };
@@ -274,6 +283,34 @@ function parsearEstadoSantander(lineas) {
     else if (monto < 0) tipo = 'ABONO';
     res.movimientos.push({ fecha: iso(f[1]), detalle: detalle, monto: monto, cuota: cuota,
       montoTotal: montoTotal, tarjeta: tarjeta, tipo: tipo });
+  });
+  res.banco = 'Santander'; res.fuente = 'Santander TC';
+  return res.movimientos.length ? res : null;
+}
+
+function parsearEstadoBancoEstado_(L, txt, FILA) {
+  const iso = d => d.split('/').reverse().join('-');
+  const num = s => { const n = parseMonto(String(s).replace(/\s/g, '')); return n === null ? 0 : n; };
+  const res = { banco: 'BancoEstado', fuente: 'BancoEstado TC', titular: '', fechaEstado: '', desde: '', hasta: '', totalFacturado: 0, movimientos: [] };
+  let m;
+  if ((m = txt.match(/NOMBRE DEL TITULAR\s+([^\n]+)/i))) res.titular = m[1].trim();
+  if ((m = txt.match(/FECHA ESTADO DE CUENTA\s+(\d{2}\/\d{2}\/\d{4})/i))) res.fechaEstado = iso(m[1]);
+  if ((m = txt.match(/PER[IÍ]ODO FACTURADO[\s\S]{0,300}?(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})/i))) { res.desde = iso(m[1]); res.hasta = iso(m[2]); }
+  if ((m = txt.match(/MONTO TOTAL FACTURADO A PAGAR\s+\$\s?([\d.]+)/i))) res.totalFacturado = num(m[1]);
+  let seccion = 'OPERACIONES';
+  L.forEach(l => {
+    if (/^\d\.\s*CARGOS, COMISIONES/i.test(l)) { seccion = 'CARGOS'; return; }
+    if (/^\d\.\s*PRODUCTOS O SERVICIOS/i.test(l)) { seccion = 'OTRO'; return; }
+    if (/^\d\.\s*TOTAL OPERACIONES|^2\.\s*PER[IÍ]ODO ACTUAL/i.test(l)) { seccion = 'OPERACIONES'; return; }
+    const f = l.match(FILA); if (!f) return;
+    let detalle = f[3].replace(/\s+(SANTIAGO|VINA DEL MAR|VALPARAISO|CONCON)$/i, '').trim();
+    const monto = num(f[8]), total = num(f[4]), n = +f[6], de = +f[7];
+    let tipo = 'COMPRA', cuota = '', montoTotal = 0;
+    if (/^MONTO CANCELADO|^PAGO/i.test(detalle)) tipo = 'PAGO';
+    else if (seccion === 'CARGOS') tipo = monto < 0 ? 'ABONO' : 'CARGO BANCO';
+    else if (de > 1) { tipo = 'CUOTA'; cuota = String(n).padStart(2, '0') + '/' + String(de).padStart(2, '0'); montoTotal = total; }
+    else if (monto < 0) tipo = 'ABONO';
+    res.movimientos.push({ fecha: iso(f[1]), detalle: detalle, monto: monto, cuota: cuota, montoTotal: montoTotal, tarjeta: '', tipo: tipo });
   });
   return res.movimientos.length ? res : null;
 }
@@ -1059,24 +1096,27 @@ function apiResumen(n) {
  */
 function apiCruzarEstado(datos) {
   const u = usuario_();
-  const est = parsearEstadoSantander(datos.lineas || []);
-  if (!est) throw new Error('No reconocí el PDF como estado de cuenta de tarjeta Santander.');
+  const est = parsearEstadoCuenta(datos.lineas || []);
+  if (!est) throw new Error('No reconocí el PDF como estado de cuenta de tarjeta (Santander o BancoEstado).');
   const persona = PERSONAS.find(p => norm(est.titular).indexOf(p) >= 0) || datos.persona || u.persona;
   const desdeApp = config_().FECHA_INICIO || '0000-00-00';
   const app = leer_(HOJA.MOV, CAB.MOV).filas.map(limpiarMov_)
-    .filter(m => m.persona === persona && /^Santander TC/.test(m.fuente));
+    .filter(m => m.persona === persona && m.fuente === est.fuente);
   const usados = new Set();
   const dias = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
   const filas = est.movimientos.map((p, i) => {
     const f = { i: i, fecha: p.fecha, detalle: p.detalle, monto: p.monto, tipo: p.tipo, cuota: p.cuota,
       montoTotal: p.montoTotal, tarjeta: p.tarjeta, estado: '', app: null };
-    if (p.tipo === 'PAGO') { f.estado = 'PAGO'; return f; }
+    if (p.tipo === 'PAGO') {                          // el pago de la tarjeta: se marca el movimiento de la app para que no "sobre"
+      const pg = app.find(m => !usados.has(m.id) && Math.abs(m.montoBanco) === Math.abs(p.monto) && dias(m.fecha, p.fecha) <= 4);
+      if (pg) usados.add(pg.id);
+      f.estado = 'PAGO'; return f; }
     // fecha que tendría en la app: las cuotas se cuentan en el mes del estado de cuenta
     const fechaApp = p.tipo === 'CUOTA' ? est.fechaEstado : p.fecha;
     f.fechaApp = fechaApp;
     // se compara con el monto del banco (aunque en la app lo hayan cambiado)
     const cand = app.filter(m => !usados.has(m.id) && Math.abs(m.montoBanco) === Math.abs(p.monto) &&
-        (Math.sign(m.montoBanco) === Math.sign(p.monto) || p.tipo === 'ABONO') && dias(m.fecha, fechaApp) <= (p.tipo === 'CUOTA' ? 31 : 4))
+        (Math.sign(m.montoBanco) === Math.sign(p.monto) || p.tipo === 'ABONO') && dias(m.fecha, fechaApp) <= (p.tipo === 'CUOTA' || p.tipo === 'CARGO BANCO' ? 31 : 4))
       .sort((a, b) => (Math.sign(b.montoBanco) === Math.sign(p.monto)) - (Math.sign(a.montoBanco) === Math.sign(p.monto)) ||
         dias(a.fecha, fechaApp) - dias(b.fecha, fechaApp) || (norm(a.detalle) === norm(p.detalle) ? -1 : 1));
     if (cand.length) { usados.add(cand[0].id); f.estado = 'OK';
@@ -1089,7 +1129,7 @@ function apiCruzarEstado(datos) {
   const sobran = app.filter(m => !usados.has(m.id) && m.fecha >= desde && m.fecha < hasta && m.fecha >= desdeApp)
     .map(m => ({ id: m.id, fecha: m.fecha, detalle: m.detalle, item: m.item, monto: m.monto, estado: m.estado }));
   const suma = est.movimientos.filter(p => p.tipo !== 'PAGO').reduce((s, p) => s + p.monto, 0);
-  return { persona: persona, titular: est.titular, fechaEstado: est.fechaEstado, desde: est.desde, hasta: est.hasta,
+  return { persona: persona, banco: est.banco, titular: est.titular, fechaEstado: est.fechaEstado, desde: est.desde, hasta: est.hasta,
     totalFacturado: est.totalFacturado, sumaLeida: suma, cuadra: Math.round(suma) === Math.round(est.totalFacturado),
     filas: filas, sobran: sobran, desdeApp: desdeApp };
 }
@@ -1097,7 +1137,7 @@ function apiCruzarEstado(datos) {
 /** Importa a Revisar los movimientos del PDF elegidos (índices de apiCruzarEstado). */
 function apiImportarEstado(datos) {
   const u = usuario_();
-  const est = parsearEstadoSantander(datos.lineas || []);
+  const est = parsearEstadoCuenta(datos.lineas || []);
   if (!est) throw new Error('No reconocí el PDF.');
   const persona = PERSONAS.find(p => norm(est.titular).indexOf(p) >= 0) || datos.persona || u.persona;
   const elegidos = new Set(datos.indices || []);
@@ -1106,7 +1146,7 @@ function apiImportarEstado(datos) {
         nota: 'Cuota ' + p.cuota + ' de una compra de $' + fmtCLP(p.montoTotal) + ' del ' + p.fecha.split('-').reverse().join('/') }
     : { fecha: p.fecha, detalle: p.detalle, monto: p.monto, nota: p.tipo === 'CARGO BANCO' ? 'Cargo del banco' : '' });
   if (!movs.length) throw new Error('No elegiste movimientos.');
-  return guardarImportados_(movs, persona, 'Santander TC', 'CREDITO', u, 'Estado de cuenta ' + est.fechaEstado);
+  return guardarImportados_(movs, persona, est.fuente, 'CREDITO', u, 'Estado de cuenta ' + est.banco + ' ' + est.fechaEstado);
 }
 
 // ===================== CUOTAS =====================

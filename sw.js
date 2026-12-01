@@ -1,7 +1,7 @@
 // Guarda la app en el dispositivo para que abra rápido y también sin señal.
 // Archivos de la app: primero internet (para recibir actualizaciones) y, si no hay, lo guardado.
 // Librerías de Firebase y pdf.js: lo guardado primero (no cambian).
-const VERSION = 'roma-gastos-v6';
+const VERSION = 'roma-gastos-v7';
 const APP = ['./', 'index.html', 'config.js', 'plataforma.js', 'logica.js', 'navegador.js', 'excel.js', 'sync.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
