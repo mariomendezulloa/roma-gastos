@@ -178,6 +178,8 @@
   .prog{display:inline-block;width:56px;height:6px;border-radius:3px;background:#e6e3dc;overflow:hidden;vertical-align:middle;margin-right:6px}
   .prog i{display:block;height:100%;background:var(--ok)}
   .opv .link{margin-left:8px}
+  .opv[hidden]{display:none}
+  .buscar-v{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
   .est.pendf{background:var(--warn-bg);color:#8a5a00}
   td.facc{white-space:nowrap;text-align:right}
   .grid2b{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-top:16px;align-items:start}
@@ -839,18 +841,32 @@ async function quitarPago(id){
   if(!confirm(`¿Quitar "${m.item||m.detalle}" (${clp(m.monto)}) de este gasto fijo? Sigue siendo compartido y pasa a "Otros gastos".`)) return;
   try { await guardar('apiDecidir', [[{ id, estado: m.estado, fijo:'-' }]], vistaMes()); cerrar(); toast('Quitado del fijo'); vMes(); } catch(e){ fallo(e); }
 }
+const sinTilde = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function vincular(nombre){
   const f = S.datosMes.fijos.find(x=>x.nombre===nombre);
   const cand = S.datosMes.movimientos.filter(m => !m.fijoAsignado && m.estado!=='IGNORAR')
     .sort((a,b) => (a.persona===f.persona?0:1)-(b.persona===f.persona?0:1) || Math.abs(a.monto-f.montoRef)-Math.abs(b.monto-f.montoRef));
   modal(`<h3>Vincular "${esc(nombre)}"</h3>
   <p class="muted small" style="margin-top:-8px">Elige el movimiento del mes que paga este gasto fijo (si se paga en partes, agrega uno a la vez). Quedará como compartido y dentro de "Gastos fijos". Ordenados por quién paga y por cercanía al monto de referencia (${clp(f.montoRef)}).</p>
-  <div class="lista-v">${cand.length ? cand.map((m,i)=>`<label class="opv"><input type="radio" name="vm" value="${esc(m.id)}">
+  ${cand.length > 6 ? `<input id="vQ" class="buscar-v" type="search" placeholder="Buscar por nombre, banco, fecha o monto…" autocomplete="off">` : ''}
+  <div class="lista-v">${cand.length ? cand.map((m,i)=>`<label class="opv" data-q="${esc(sinTilde([m.item, m.detalle, m.fuente, cap(m.persona), fCorta(m.fecha), m.fecha, clp(m.monto), String(Math.abs(m.monto))].join(' ')))}"><input type="radio" name="vm" value="${esc(m.id)}">
     <span class="who ${m.persona}">${cap(m.persona)}</span><span class="small">${fCorta(m.fecha)}</span>
     <span class="grow det">${esc(m.item||m.detalle)}<span class="src">${esc(m.detalle)} · ${esc(m.fuente)}${m.estado!=='COMPARTIDO'?' · '+(ETQ[m.estado]||'Pendiente'):''}</span></span>
-    <span class="num">${clp(m.monto)}</span></label>`).join('') : '<p class="muted">No hay movimientos disponibles este mes.</p>'}</div>
+    <span class="num">${clp(m.monto)}</span></label>`).join('') : '<p class="muted">No hay movimientos disponibles este mes.</p>'}
+    <p class="muted small" id="vNada" hidden style="padding:12px">Nada coincide con la búsqueda.</p></div>
   <div class="acc"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn primary" id="vOk" ${cand.length?'':'disabled'}>Vincular</button></div>`);
   if(!cand.length) return;
+  const q = $('#vQ');
+  if(q){
+    // varias palabras: deben estar todas (ej. "romina 45000" o "ana lizama")
+    q.addEventListener('input', () => {
+      const ps = sinTilde(q.value).split(/\s+/).filter(Boolean).map(p => p.replace(/[$.]/g, ''));
+      let n = 0;
+      $$('#modal .opv').forEach(l => { const t = l.dataset.q.replace(/[$.]/g, ''); const ver = ps.every(p => t.indexOf(p) >= 0); l.hidden = !ver; if(ver) n++; });
+      $('#vNada').hidden = n > 0;
+    });
+    setTimeout(() => q.focus(), 50);
+  }
   $('#vOk').onclick = async () => {
     const id = ($('input[name=vm]:checked')||{}).value; if(!id) return toast('Elige un movimiento', true);
     const m = S.datosMes.movimientos.find(x=>x.id===id);
