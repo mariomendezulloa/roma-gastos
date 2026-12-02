@@ -525,11 +525,6 @@ async function conCacheAntiguo(clave, cargandoTxt, pedir, pintar){
   } finally { if(mio === turno) refrescando(false); }
 }
 /** Precarga en segundo plano (no dibuja). */
-function precargar(){}
-function precargarAntiguo(clave, fn, ...args){
-  if(CACHE.get(clave)) return;
-  apiFondo(fn, ...args).then(v => { if(!CACHE.get(clave)) CACHE.put(clave, v); }).catch(()=>{});
-}
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='on'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='', err?6000:2600); }
 function fallo(e){ console.error(e); toast(e && e.message ? e.message : String(e), true);
   const c = $('#app .cargando'); if(c) c.outerHTML = `<div class="panel vacio"><b>No se pudo cargar</b>${esc(e && e.message ? e.message : e)}<br><br><button class="btn" onclick="ir(S.vista)">Reintentar</button></div>`; }
@@ -674,7 +669,6 @@ async function vMes(mes){
   S.mes = mes || S.mes || S.ini.mesActual;
   const m = S.mes;
   await conCache('mes:'+m, 'Cargando '+nomMes(m)+'…', bg => (bg ? apiFondo : api)('apiMes', m), D => { S.datosMes = D; pintarMes(); });
-  if(S.mes === m){ precargar('mes:'+sumMes(m,-1), 'apiMes', sumMes(m,-1)); precargar('mes:'+sumMes(m,1), 'apiMes', sumMes(m,1)); }
 }
 S.fMes = { persona:'TODOS', cat:'', q:'', orden:'fecha', asc:true };
 function filtroMes(m, nombre){

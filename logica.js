@@ -244,7 +244,6 @@ function tituloComercio(detalle) {
  *   tipo: 'COMPRA' | 'CUOTA' | 'ABONO' | 'CARGO BANCO' | 'PAGO'
  *   monto > 0 cargo, < 0 abono. En las cuotas, monto = valor de la cuota del mes.
  */
-function parsearEstadoSantander(lineas) { return parsearEstadoCuenta(lineas); }
 
 /**
  * Estado de cuenta de tarjeta de crédito en PDF (Santander o BancoEstado).
@@ -437,7 +436,7 @@ function instalar() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('RoMa')
     .addItem('Instalar / reparar hojas', 'instalar')
-    .addItem('Traer ahora los datos de la app', 'sincronizar')
+    .addItem('Traer ahora los datos de la app', 'sincronizarTodo')
     .addSeparator()
     .addItem('Pasar los datos a Firebase (solo una vez)', 'migrarAFirestore')
     .addToUi();
@@ -936,7 +935,7 @@ function vincularFijos_(fijos, movs) {
   });
   const porId = {}; movs.forEach(m => porId[m.id] = m);
   fijos.forEach(f => {
-    f.movs.forEach(id => { porId[id].fijoAsignado = f.nombre; if (porId[id].estado === 'COMPARTIDO') f.monto += porId[id].monto; });
+    f.movs.forEach(id => { porId[id].fijoAsignado = f.nombre; if (!porId[id].categoria && f.categoria) porId[id].categoria = f.categoria; if (porId[id].estado === 'COMPARTIDO') f.monto += porId[id].monto; });
     f.estado = !f.movs.length ? 'PENDIENTE' : f.movs.some(id => porId[id].estado === 'PENDIENTE') ? 'POR REVISAR' : 'OK';
   });
 }
@@ -1263,7 +1262,7 @@ function escribirResumenMes_(mes, D) {
     ['', A, B, 'TOTAL', ''],
     ['PAGÓ', D.total[A] || 0, D.total[B] || 0, total, ''],
     ['LE CORRESPONDE', Math.round(D.corresponde[A] || 0), Math.round(D.corresponde[B] || 0), '', ''],
-    ['RESULTADO', bal.deuda ? bal.deudor + ' le debe a ' + bal.acreedor : 'A mano', bal.deuda, 'Pagado: ' + bal.pagado, 'Falta: ' + bal.pendiente]]);
+    ['RESULTADO', bal.deuda ? bal.deudor + ' le debe a ' + bal.acreedor : 'A mano', bal.deuda, 'Pagado: $' + fmtCLP(bal.pagado), 'Falta: $' + fmtCLP(bal.pendiente)]]);
   sh.getRange('B4:F4').setFontWeight('bold'); sh.getRange('B5:B7').setFontWeight('bold');
   const cab = ['ITEM', 'DESCRIPCION', 'TIPO PAGO', 'CATEGORIA', 'FECHA', 'MONTO INGRESO', 'MONTO GASTO', 'PROVEEDOR', 'REPARTO', 'FIJO', 'NOTA'];
   sh.getRange(10, 2, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#1f3864').setFontColor('white');
@@ -1302,7 +1301,7 @@ function cap_(p) { return p ? p.charAt(0) + p.slice(1).toLowerCase() : ''; }
 
 /** Lunes 9:00: a cada uno le llega un correo solo si tiene algo pendiente. */
 function recordatorioSemanal() {
-  if (typeof sincronizar === 'function') try { sincronizar(); } catch (e) { console.warn('sincronizar: ' + e.message); }
+  if (typeof sincronizar === 'function') try { sincronizar(true); } catch (e) { console.warn('sincronizar: ' + e.message); }
   const c = config_();
   if (String(c.RECORDATORIOS || 'SI').toUpperCase() === 'NO') return;
   const movs = leer_(HOJA.MOV, CAB.MOV).filas;
@@ -1331,7 +1330,7 @@ function recordatorioSemanal() {
 
 /** Domingo 3:00: copia las hojas de la app a un archivo nuevo en Drive / RoMa Respaldos. */
 function respaldoSemanal() {
-  if (typeof sincronizar === 'function') try { sincronizar(); } catch (e) { console.warn('sincronizar: ' + e.message); }
+  if (typeof sincronizar === 'function') try { sincronizar(true); } catch (e) { console.warn('sincronizar: ' + e.message); }
   const ss = SpreadsheetApp.getActive();
   const it = DriveApp.getRootFolder().getFoldersByName('RoMa Respaldos');
   const carpeta = it.hasNext() ? it.next() : DriveApp.getRootFolder().createFolder('RoMa Respaldos');

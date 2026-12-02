@@ -100,7 +100,7 @@
       const j = JSON.stringify(f);
       if (base.mov.get(id) === j) return;
       if (!orden.has(id)) orden.set(id, ++maxN);
-      const o = { _n: orden.get(id) }; CAB.MOV.forEach((c, i) => { o[c] = f[i]; });
+      const o = { _n: orden.get(id), _t: marcaHora() }; CAB.MOV.forEach((c, i) => { o[c] = f[i]; });   // _t: para que la planilla copie solo lo cambiado
       ops.push(['set', db.collection('mov').doc(idDoc(id)), o]);
       base.mov.set(id, j);
     });
@@ -109,26 +109,81 @@
       ops.push(['delete', db.collection('mov').doc(idDoc(id))]);
       base.mov.delete(id);
     });
+    // Reglas, Fijos, Pagos, etc. se guardan como un bloque: se escriben con una transacción que mezcla
+    // lo que la otra persona haya cambiado entretanto (así nadie pisa el cambio del otro).
+    const tablas = [];
     TABLAS.forEach(k => {
       const j = JSON.stringify(filasTabla(k).map(r => normFila(r, CAB[k].length)));
-      if (base.tablas[k] === j) return;
-      ops.push(['set', db.collection('tablas').doc(HOJA[k]), { cab: CAB[k], filas: j, por: P().usuario(), cuando: new Date().toISOString() }]);
-      base.tablas[k] = j;
+      if (base.tablas[k] !== j) tablas.push({ k, b: base.tablas[k] || '[]', l: j });
     });
-    if (!ops.length) return Promise.resolve(0);
+    if (!ops.length && !tablas.length) return Promise.resolve(0);
     const lotes = [];
     for (let i = 0; i < ops.length; i += 400) {
       const b = db.batch();
       ops.slice(i, i + 400).forEach(o => o[0] === 'set' ? b.set(o[1], o[2]) : b.delete(o[1]));
       lotes.push(b.commit());
     }
+    tablas.forEach(t => { base.tablas[t.k] = t.l; lotes.push(guardarTabla(t)); });
     S.pendientes++; aviso();
-    const fin = Promise.all(lotes).then(() => ops.length).catch(e => {
+    const fin = Promise.all(lotes).then(() => ops.length + tablas.length).catch(e => {
       if (S.alEstado) S.alEstado('error', /permission/i.test(e.code || e.message) ? 'Firebase rechazó el cambio: tu correo no tiene permiso.' : 'No se pudo guardar: ' + (e.message || e));
       throw e;
     }).finally(() => { S.pendientes--; aviso(); });
     fin.catch(() => {});
     return fin;
+  }
+  function marcaHora() {
+    const FV = G.firebase && G.firebase.firestore && G.firebase.firestore.FieldValue;
+    return FV && FV.serverTimestamp ? FV.serverTimestamp() : new Date().toISOString();
+  }
+  /** Mezcla de a tres: lo que yo cambié (base → local) se aplica sobre lo que hay ahora en el servidor. */
+  function mezclar(b, l, r) {
+    const res = r.slice(), J = x => JSON.stringify(x);
+    const quitar = x => { const i = res.findIndex(y => J(y) === J(x)); if (i >= 0) { res.splice(i, 1); return i; } return -1; };
+    if (b.length === l.length) {                     // filas editadas: se reemplazan en su lugar
+      b.forEach((x, i) => {
+        if (J(x) === J(l[i])) return;
+        const p = quitar(x);
+        if (p >= 0) res.splice(p, 0, l[i]); else res.push(l[i]);
+      });
+      return res;
+    }
+    const cuenta = a => a.reduce((m, x) => m.set(J(x), (m.get(J(x)) || 0) + 1), new Map());
+    const cb = cuenta(b), cl = cuenta(l);
+    b.forEach(x => { const k = J(x); if ((cl.get(k) || 0) < (cb.get(k) || 0)) { cb.set(k, cb.get(k) - 1); quitar(x); } });   // borradas
+    const cb2 = cuenta(b);
+    l.forEach(x => { const k = J(x); if ((cb2.get(k) || 0) > 0) cb2.set(k, cb2.get(k) - 1); else res.push(x); });          // nuevas
+    return res;
+  }
+  function guardarTabla(t) {
+    const ref = db.collection('tablas').doc(HOJA[t.k]);
+    const doc = filas => ({ cab: CAB[t.k], filas, por: P().usuario(), cuando: new Date().toISOString() });
+    if (!db.runTransaction || (G.navigator && G.navigator.onLine === false)) {      // sin conexión: se escribe y se sincroniza después
+      const b = db.batch(); b.set(ref, doc(t.l)); return b.commit();
+    }
+    return db.runTransaction(tx => tx.get(ref).then(snap => {
+      const d = snap.exists ? snap.data() : null;
+      let remoto = [];
+      if (d) {
+        try { remoto = JSON.parse(d.filas || '[]'); } catch (e) {}
+        const cab = d.cab || CAB[t.k];
+        remoto = remoto.map(r => CAB[t.k].map(c => { const j = cab.indexOf(c); return j >= 0 ? limpio(r[j]) : ''; }));
+      }
+      const final = !d || JSON.stringify(remoto) === t.b ? t.l : JSON.stringify(mezclar(JSON.parse(t.b), JSON.parse(t.l), remoto));
+      tx.set(ref, doc(final));
+      return final;
+    })).catch(e => {
+      if (/permission/i.test(e.code || e.message)) throw e;
+      const b = db.batch(); b.set(ref, doc(t.l)); return b.commit().then(() => t.l);   // sin conexión real: queda en cola
+    }).then(final => {
+      if (final === t.l) return;
+      // hubo cambios del otro: se deja la tabla mezclada en memoria y se avisa para redibujar
+      const sh = P().hoja(HOJA[t.k], CAB[t.k]);
+      sh.d = [CAB[t.k].slice()].concat(JSON.parse(final));
+      base.tablas[t.k] = final;
+      limpiarCache_(HOJA[t.k]);
+      if (S.alCambiar) S.alCambiar({ hoja: 'tablas', local: false });
+    });
   }
   function aviso() {
     if (!S.alEstado) return;
@@ -166,6 +221,7 @@
     salir: () => auth.signOut(),
     _db: () => db,
     _base: () => base,
+    _mezclar: mezclar,
   });
   G.RoMaSync = S;
 })(typeof window !== 'undefined' ? window : globalThis);
