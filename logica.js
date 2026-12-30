@@ -2,7 +2,7 @@
 /**
  * RoMa – Lectores de cartolas (funciones puras, sin servicios de Google salvo Utilities.formatDate)
  * Formatos: Santander CC, BancoEstado CuentaRUT, BancoEstado TC, Falabella TC, Falabella CC,
- * y texto copiado de la web de la tarjeta Santander.
+ * texto copiado de la web de la tarjeta Santander y "Cuentas Pagadas" de Santander.
  */
 const PERSONAS = ['MARIO', 'ROMINA'];
 
@@ -175,6 +175,33 @@ function parsearPegadoSantander(valores, tz) {
     if (/^SALDO (INICIAL|FINAL|ANTERIOR|ACTUAL)/.test(norm(detalle))) continue;
     movs.push({ fecha: fechaActual, detalle: detalle.replace(/\s+/g, ' '), monto: monto, nota: '' });
   }
+  return movs;
+}
+
+/**
+ * Lee "Cuentas Pagadas" copiado de la web de Santander (pago de cuentas):
+ *   AUTOPISTA CENTRAL / AUTOPASE · N° cliente: 177027960 · Vencimiento: 18/01/2027 · $34.081
+ * La web no muestra la fecha de pago: se usa la fecha de hoy (se puede editar después).
+ * El detalle queda como en la cartola ("PAGO EN LINEA ..."), para reconocerlo si después se sube la cartola.
+ */
+function esCuentasPagadas(texto) { return /N\s*[°ºo.]?\s*cliente/i.test(texto) && /Vencimiento/i.test(texto); }
+function parsearCuentasPagadas(texto, hoy) {
+  const L = String(texto || '').split(/\r?\n/).map(l => l.replace(/\t/g, ' ').trim()).filter(Boolean);
+  const movs = [];
+  let nombre = '', cliente = '', vence = '';
+  L.forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^N\s*[°ºo.]?\s*cliente\s*:?\s*(.*)$/i))) {
+      nombre = i > 0 && !/^cuentas pagadas$/i.test(L[i - 1]) ? L[i - 1] : ''; cliente = m[1].trim(); vence = ''; return;
+    }
+    if ((m = l.match(/^Vencimiento\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i))) { vence = m[1]; return; }
+    if (nombre && /^\$\s*[\d.]+$/.test(l)) {
+      const monto = parseMonto(l);
+      if (monto) movs.push({ fecha: hoy, detalle: ('PAGO EN LINEA ' + nombre).replace(/\s+/g, ' ').toUpperCase(), monto: Math.abs(monto),
+        nota: 'Cuenta pagada · N° cliente ' + cliente + (vence ? ' · vence ' + vence : '') });
+      nombre = '';
+    }
+  });
   return movs;
 }
 
@@ -759,6 +786,11 @@ function apiImportarArchivo(archivo) {
 /** pegado: {texto, persona} — tabla copiada de la web de la tarjeta Santander */
 function apiImportarPegado(pegado) {
   const u = usuario_();
+  if (esCuentasPagadas(pegado.texto)) {
+    const movs = parsearCuentasPagadas(pegado.texto, ahora_().slice(0, 10));
+    if (!movs.length) throw new Error('No encontré cuentas pagadas en el texto pegado.');
+    return guardarImportados_(movs, pegado.persona || u.persona, 'Santander CC', 'DEBITO', u, 'cuentas pagadas');
+  }
   const filas = String(pegado.texto || '').split(/\r?\n/).map(l => l.split('\t'));
   const movs = parsearPegadoSantander(filas, TZ);
   if (!movs.length) throw new Error('No encontré movimientos en el texto pegado.');
@@ -810,6 +842,18 @@ function guardarImportados_(movimientos, persona, fuente, tipo, u, origenNombre)
           (String(f.DETALLE).indexOf('*') >= 0) !== conAst && montoBanco_(f.ID, f.MONTO) === m.monto &&
           soloLetras(f.DETALLE) === soloLetras(m.detalle) && diasEntre(fechaBanco_(f.ID, f.FECHA), m.fecha) <= 4);
         if (k >= 0) { usadosProceso.add(k); enProceso++; return; }
+      }
+      // Pago de cuenta (luz, agua, autopista…): "Cuentas Pagadas" pegado y la cartola de la cuenta corriente
+      // muestran el mismo pago con distinta fecha y texto. Mismo monto, misma empresa y ≤10 días (o el mismo
+      // vencimiento) = es el mismo pago: no se vuelve a importar.
+      if (/^PAGO EN LINEA /.test(norm(m.detalle))) {
+        const empresa = d => (norm(d).replace(/^PAGO EN LINEA /, '').match(/[A-Z]{3,}/) || [''])[0];
+        const vence = n => (String(n || '').match(/vence (\d{1,2}\/\d{1,2}\/\d{4})/) || [])[1];
+        const e = empresa(m.detalle), v = vence(m.nota);
+        const k = !e ? -1 : t.filas.findIndex(f => f.PERSONA === persona && f.FUENTE === fuente && montoBanco_(f.ID, f.MONTO) === m.monto &&
+          /^PAGO EN LINEA /.test(norm(f.DETALLE)) && empresa(f.DETALLE) === e &&
+          (diasEntre(fechaBanco_(f.ID, f.FECHA), m.fecha) <= 10 || (v && vence(f.NOTA) === v)));
+        if (k >= 0) { duplicados++; return; }
       }
       ya.add(m.id);
       const r = clasificar(m.detalle, reglas);
